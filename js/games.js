@@ -142,6 +142,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'jalan',
+    name: 'Jalan',
+    desc: 'Jalan pulang ke rumah yang penuh helah. Setiap kali mati, helahnya bertukar!',
+    url: 'https://nullifye.github.io/warga-games/jalan/',
+    icon: 'icons/jalan.svg',
+    category: 'arked',
+    tags: ['Platform', 'Helah'],
+    status: 'live',
+  },
+  {
     id: 'silang-kata',
     name: 'Silang Kata',
     desc: 'Isi petak silang kata dengan istilah kampus dan budaya.',
