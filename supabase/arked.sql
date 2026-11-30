@@ -82,11 +82,11 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- seconds are rounded up, so the best opening bursts (worst tested ~218 in the first second)
   -- stay under 300 a second; whole games peak around 19 a second. The score is capped at 50,000.
   ('letup-letup', 'Letup-Letup',  50000, 300),
-  -- Jalan: one round per run of 10 levels. A level is worth 25 a tile of its length, less 60 a
+  -- Jalan Pulang: one round per run of 10 levels. A level is worth 25 a tile of its length, less 60 a
   -- death and 6 a second, at least 100. Level n is 13 + at most (15 + 5 of breather) × 2n tiles,
   -- so 10 levels are at most 2,330 tiles: under 58,250 points. The runner covers at most 7.5
   -- tiles a second, so a level earns at most 25 × 7.5 − 6 ≈ 182 a second; 200 leaves room.
-  ('jalan',     'Jalan',         60000,  200)
+  ('jalan',     'Jalan Pulang',  60000,  200)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,

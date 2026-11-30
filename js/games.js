@@ -143,8 +143,8 @@ export const GAMES = [
   },
   {
     id: 'jalan',
-    name: 'Jalan',
-    desc: 'Jalan pulang ke rumah yang penuh helah. Setiap kali mati, helahnya bertukar!',
+    name: 'Jalan Pulang',
+    desc: 'Jalan ke rumah yang penuh helah. Setiap kali mati, helahnya bertukar!',
     url: 'https://nullifye.github.io/warga-games/jalan/',
     icon: 'icons/jalan.svg',
     category: 'arked',
