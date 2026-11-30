@@ -93,7 +93,11 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- carries at most 8 a trip, so what counts is how fast it can deliver: a sweeping bot over 30
   -- seeds scored at most 12.6 a second over a round (34 in its best 10 s) and 3,273 in all;
   -- 100 a second and 50,000 leave room for a far better player.
-  ('lif',       'Lif Fakulti',   50000,  100)
+  ('lif',       'Lif Fakulti',   50000,  100),
+  -- Uji Minda: one round per test of 20 questions. 10 a correct answer, plus 1 for every 30 s
+  -- left (at most 20) once 14 are right: at most 220. An answer only counts 0.6 s after its
+  -- question shows, so 14 right take at least 8.4 s: (140 + 20) / 8.4 ≈ 19 a second; 30 leaves room.
+  ('uji-minda', 'Uji Minda',       220,   30)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,

@@ -152,6 +152,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'uji-minda',
+    name: 'Uji Minda',
+    desc: 'Ujian IQ kampus: 20 soalan, 8 domain kognitif, 10 minit.',
+    url: 'https://nullifye.github.io/warga-games/uji-minda/',
+    icon: 'icons/uji-minda.svg',
+    category: 'minda',
+    tags: ['Harian', 'IQ', 'Bermasa'],
+    status: 'live',
+  },
+  {
     id: 'lif',
     name: 'Lif Fakulti',
     desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',

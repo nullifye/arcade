@@ -32,7 +32,7 @@ test('filters: all, a category, or the games with a Cabaran Harian', () => {
   assert.ok(inFilter(find('ular'), 'arked'));
   assert.ok(!inFilter(find('ular'), 'kata'));
   assert.deepEqual(names(GAMES.filter((g) => g.status === 'live' && inFilter(g, 'harian'))).sort(),
-    ['Congak Matematik', 'Duga Kata', 'Jalan Pulang', 'Kejar Lapan', 'Letup-Letup', 'Lif Fakulti', 'Teka Kata']);
+    ['Congak Matematik', 'Duga Kata', 'Jalan Pulang', 'Kejar Lapan', 'Letup-Letup', 'Lif Fakulti', 'Teka Kata', 'Uji Minda']);
 });
 
 test('all games, no search: a section per category in order, then Akan Datang', () => {
@@ -64,7 +64,7 @@ test('chips: Semua, the categories with playable games (and how many), then Caba
   const list = chips(GAMES, CATEGORIES);
   assert.deepEqual(list.map((c) => c.id), ['semua', 'minda', 'arked', 'kata', 'tradisional', 'teka-teki', 'sukan', 'harian']);
   assert.equal(list[0].count, GAMES.filter((g) => g.status === 'live').length);
-  assert.equal(list.find((c) => c.id === 'harian').count, 7);
+  assert.equal(list.find((c) => c.id === 'harian').count, 8);
   // A category with no playable game yet has no chip.
   assert.ok(!chips([{ ...find('silang-kata') }], CATEGORIES).some((c) => c.id === 'kata'));
 });

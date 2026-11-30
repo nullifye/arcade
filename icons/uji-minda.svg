@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f9ff"/>
+      <stop offset="1" stop-color="#cfe6f9"/>
+    </linearGradient>
+    <radialGradient id="flesh" cx=".36" cy=".26" r=".85">
+      <stop offset="0" stop-color="#ffe3ea"/>
+      <stop offset=".35" stop-color="#fbb6c8"/>
+      <stop offset=".75" stop-color="#ee8ba6"/>
+      <stop offset="1" stop-color="#d4648a"/>
+    </radialGradient>
+    <radialGradient id="cereb" cx=".4" cy=".25" r=".85">
+      <stop offset="0" stop-color="#f9b2c5"/>
+      <stop offset=".6" stop-color="#e17d9c"/>
+      <stop offset="1" stop-color="#bf5579"/>
+    </radialGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6c6b4"/>
+      <stop offset=".55" stop-color="#e7a28c"/>
+      <stop offset="1" stop-color="#c97c66"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4b8"/>
+      <stop offset=".35" stop-color="#ffd84f"/>
+      <stop offset=".8" stop-color="#f2ae1f"/>
+      <stop offset="1" stop-color="#d98d0f"/>
+    </linearGradient>
+    <linearGradient id="goldIn" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffe17a"/>
+      <stop offset="1" stop-color="#f3b52a"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbd56a"/>
+      <stop offset="1" stop-color="#c8860f"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="crease" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".35"/></filter>
+
+    <!-- The cerebrum's outline, used to fill, to shade its rim, and to keep the folds inside. -->
+    <path id="cerebrum" d="M8.6 29.5C7.4 20 15 11.6 25.6 11.2 31.4 7.8 41 8.4 46.6 12.6c7.4 1.6 11.6 8.4 10 16.2 1.2 6.2-3 11-9.4 11.2-3 3-9.4 3.8-13.4 1.8-5.8 2.8-14 2.4-18-1.4-5-1.6-7.8-5.6-7.2-10.9z"/>
+    <clipPath id="inside"><use xlink:href="#cerebrum"/></clipPath>
+
+    <!-- The folds (sulci): the lateral and central ones, then the smaller ones lobe by lobe. -->
+    <g id="sulci" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 35c4-2 7-1 10-3s6-1 9-2.5 6-.5 9-2"/>
+      <path d="M36 10.5c-1 2.5 1 4.5-.5 7s.5 4.5-1 7-.5 3-1.5 4.5"/>
+      <path d="M12 26c2-2 4-.5 6-2.5s4.5-.5 6-2.5"/>
+      <path d="M17 15c1 2.5-.5 4 1.5 6"/>
+      <path d="M22 12.5c1.5 2.5 0 4.5 2.5 6s1.5 4.5 4 6"/>
+      <path d="M28.5 11c1 2.5-.5 4.5 2 6 1.5 1 .5 3.5 1.5 5"/>
+      <path d="M11 30c2.5-1.5 4.5 0 7-1.5s4-.0 7-1.5"/>
+      <path d="M14 19.5c1.5-1.5 3.5-1.5 5-3"/>
+      <path d="M40 11c.5 2.5-1 4.5 1 6.5s.5 4 2 6"/>
+      <path d="M45 13c2 2 1 4 3.5 5s2.5 3.5 5 4"/>
+      <path d="M37.5 25c2.5-1.5 5 0 7.5-1.5s5 0 7 2.5"/>
+      <path d="M51 15.5c2 1.5 3.5 1.5 4.5 3.5"/>
+      <path d="M55.5 27c-2.5 1-2 4-4.5 5s-3 3.5-1.5 5"/>
+      <path d="M36 34c2.5-1.5 5 0 7.5-1.5s3.5.5 4.5 2"/>
+      <path d="M33 38c2.5-1.5 5 .5 7.5-1s3 .5 4 1.8"/>
+      <path d="M26 37c2-1.5 4-.5 5.5-1.5"/>
+    </g>
+  </defs>
+
+  <!-- A pale sky with a soft round glow. -->
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <circle cx="38" cy="30" r="25" fill="#bcdcf6" opacity=".55"/>
+  <ellipse cx="37" cy="54.5" rx="15" ry="2.4" fill="#6f98bf" opacity=".35" filter="url(#soft)"/>
+
+  <!-- Brain stem and cerebellum, behind. -->
+  <path d="M38.5 39.5c.6 5 1.6 9.8 3.6 14 1.6.8 3.6.6 5-.4-1.6-4.2-2.2-8.6-2-13.4z" fill="url(#stem)"/>
+  <path d="M41 42c.6 3.6 1.4 7 2.6 10.2" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".45"/>
+  <ellipse cx="47.5" cy="42" rx="7.8" ry="5.2" fill="url(#cereb)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M40.6 40.6c3.6-1 8-.9 12-.1M40.4 42.8c3.8-.8 8.4-.6 14.2.6M41.2 45c3.4-.5 7.4-.3 12.2.8M43 47c2.6-.2 5.6 0 8.6.6" stroke="#a9405f" stroke-width=".8" opacity=".7"/>
+    <path d="M41 39.9c3.4-.9 7.4-.8 11.2-.1M41 42.1c3.6-.7 8-.6 13 .5M41.8 44.3c3.2-.4 7-.2 11.4.7" stroke="#fff" stroke-width=".5" opacity=".45"/>
+  </g>
+
+  <!-- The cerebrum: flesh, folds pressed in (dark crease, lit ridge above it), a shaded rim. -->
+  <use xlink:href="#cerebrum" fill="url(#flesh)"/>
+  <g clip-path="url(#inside)">
+    <use xlink:href="#sulci" stroke="#b3456c" stroke-width="2.6" opacity=".35" filter="url(#soft)"/>
+    <use xlink:href="#sulci" stroke="#a83a62" stroke-width="1.3" opacity=".85" filter="url(#crease)"/>
+    <use xlink:href="#sulci" stroke="#fff" stroke-width=".8" opacity=".5" transform="translate(-.7 -.8)"/>
+    <use xlink:href="#cerebrum" fill="none" stroke="#b9476f" stroke-width="5" opacity=".55" filter="url(#softer)"/>
+    <ellipse cx="22" cy="17" rx="9" ry="4.5" fill="#fff" opacity=".45" filter="url(#softer)"/>
+  </g>
+  <path d="M16.6 16.4c2.6-2.4 6-3.4 9-2.8M33.4 11c2.4-.7 5.2-.5 7.4.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+
+  <!-- The chip: a soft shadow, gold pins, a bevelled body, the die, and IQ pressed into it. -->
+  <rect x="8.4" y="31" width="22.8" height="22.8" rx="4" fill="#7a5208" opacity=".45" filter="url(#soft)"/>
+  <g fill="url(#pin)">
+    <rect x="11.5" y="27" width="2.4" height="3.6" rx=".8"/>
+    <rect x="17.8" y="27" width="2.4" height="3.6" rx=".8"/>
+    <rect x="24.1" y="27" width="2.4" height="3.6" rx=".8"/>
+    <rect x="11.5" y="51.4" width="2.4" height="3.6" rx=".8"/>
+    <rect x="17.8" y="51.4" width="2.4" height="3.6" rx=".8"/>
+    <rect x="24.1" y="51.4" width="2.4" height="3.6" rx=".8"/>
+    <rect x="4.8" y="33.5" width="3.6" height="2.4" rx=".8"/>
+    <rect x="4.8" y="39.8" width="3.6" height="2.4" rx=".8"/>
+    <rect x="4.8" y="46.1" width="3.6" height="2.4" rx=".8"/>
+    <rect x="29.6" y="33.5" width="3.6" height="2.4" rx=".8"/>
+    <rect x="29.6" y="39.8" width="3.6" height="2.4" rx=".8"/>
+    <rect x="29.6" y="46.1" width="3.6" height="2.4" rx=".8"/>
+  </g>
+  <rect x="7.6" y="29.6" width="22.8" height="22.8" rx="4" fill="url(#gold)" stroke="#d6930f" stroke-width=".7"/>
+  <rect x="11" y="33" width="16" height="16" rx="2.4" fill="url(#goldIn)"/>
+  <path d="M11.6 48.6c-.4-.4-.6-1-.6-1.6V35.4c0-1.3 1.1-2.4 2.4-2.4h11.2c.7 0 1.3.3 1.7.7" fill="none" stroke="#c17f0c" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M26.4 33.6c.4.4.6 1 .6 1.6v11.4c0 1.3-1.1 2.4-2.4 2.4H13.4c-.7 0-1.3-.3-1.7-.7" fill="none" stroke="#fff2b0" stroke-width="1" stroke-linecap="round"/>
+  <!-- IQ: a light edge below, the letters over it. -->
+  <g transform="translate(.45 .55)" opacity=".85">
+    <rect x="13.4" y="36.2" width="2.8" height="9.6" rx=".6" fill="#fff2b0"/>
+    <g fill="none" stroke="#fff2b0" stroke-linecap="round" stroke-width="2.6">
+      <circle cx="21.6" cy="40.8" r="3.6"/>
+      <path d="M22.8 42.4l2.8 3.2"/>
+    </g>
+  </g>
+  <rect x="13.4" y="36.2" width="2.8" height="9.6" rx=".6" fill="#8f5604"/>
+  <g fill="none" stroke="#8f5604" stroke-linecap="round" stroke-width="2.6">
+    <circle cx="21.6" cy="40.8" r="3.6"/>
+    <path d="M22.8 42.4l2.8 3.2"/>
+  </g>
+  <path d="M9.4 32.2c.4-1 1.4-1.6 2.6-1.6h8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+</svg>
