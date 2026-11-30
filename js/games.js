@@ -112,6 +112,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'raja-ping-pong',
+    name: 'Raja Ping Pong',
+    desc: 'Tewaskan tujuh lawan, setiap seorang dengan gaya sendiri, dan rebut takhta.',
+    url: 'https://nullifye.github.io/warga-games/raja-ping-pong/',
+    icon: 'icons/raja-ping-pong.svg',
+    category: 'sukan',
+    tags: ['Harian', 'Lawan AI', '3D'],
+    status: 'live',
+  },
+  {
     id: 'pemadam',
     name: 'Pemadam',
     desc: 'Jentik pemadam anda supaya mendarat di atas pemadam lawan.',
@@ -154,7 +164,7 @@ export const GAMES = [
   {
     id: 'uji-minda',
     name: 'Uji Minda',
-    desc: 'Ujian IQ kampus: 20 soalan, 8 domain kognitif, 10 minit.',
+    desc: 'Ujian IQ: 20 soalan, 8 domain kognitif, 10 minit.',
     url: 'https://nullifye.github.io/warga-games/uji-minda/',
     icon: 'icons/uji-minda.svg',
     category: 'minda',

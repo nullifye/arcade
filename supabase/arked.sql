@@ -97,7 +97,12 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- Uji Minda: one round per test of 20 questions. 10 a correct answer, plus 1 for every 30 s
   -- left (at most 20) once 14 are right: at most 220. An answer only counts 0.6 s after its
   -- question shows, so 14 right take at least 8.4 s: (140 + 20) / 8.4 ≈ 19 a second; 30 leaves room.
-  ('uji-minda', 'Uji Minda',       220,   30)
+  ('uji-minda', 'Uji Minda',       220,   30),
+  -- Raja Ping Pong: only a win scores: the bot's maximum (100 … 1,000; × 1.5 for a best of
+  -- three), less up to half for the points the bot took, so at most 1,500. A point takes at
+  -- least ~2 s (a 1.3 s pause, the toss, the flight) and a win needs 11 points (22 in a best of
+  -- three): under 45 a second (a simulation of 3,000 instant serves found at most ~31); 50.
+  ('raja-ping-pong', 'Raja Ping Pong', 1500, 50)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
