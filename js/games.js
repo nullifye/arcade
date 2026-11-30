@@ -148,7 +148,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/jalan/',
     icon: 'icons/jalan.svg',
     category: 'arked',
-    tags: ['Platform', 'Helah'],
+    tags: ['Harian', 'Platform', 'Helah'],
     status: 'live',
   },
   {
