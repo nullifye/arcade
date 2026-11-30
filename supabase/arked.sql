@@ -86,7 +86,14 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- death and 6 a second, at least 100. Level n is 13 + at most (15 + 5 of breather) × 2n tiles,
   -- so 10 levels are at most 2,330 tiles: under 58,250 points. The runner covers at most 7.5
   -- tiles a second, so a level earns at most 25 × 7.5 − 6 ≈ 182 a second; 200 leaves room.
-  ('jalan',     'Jalan Pulang',  60000,  200)
+  ('jalan',     'Jalan Pulang',  60000,  200),
+  -- Lif Fakulti: one round per Cabaran Harian (07:30 to 08:00, 3 minutes) or Main Bebas (until
+  -- five people take the stairs). A delivery is worth at most 2 × 25 = 50 (a Pensyarah, quickly),
+  -- plus 30 for a Nyawa power-up at full lives. Main Bebas grows busier without end, but the lift
+  -- carries at most 8 a trip, so what counts is how fast it can deliver: a sweeping bot over 30
+  -- seeds scored at most 12.6 a second over a round (34 in its best 10 s) and 3,273 in all;
+  -- 100 a second and 50,000 leave room for a far better player.
+  ('lif',       'Lif Fakulti',   50000,  100)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,

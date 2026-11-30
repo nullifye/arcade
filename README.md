@@ -102,7 +102,7 @@ boards from `arked_top(p_game, …)` and `arked_campus_rank(p_game, …)`. `p_ga
 all games.
 
 - `arked_record(…, p_daily, p_play_date)`: a game's one-try Cabaran Harian (Teka Kata, Duga Kata,
-  Congak Matematik, Letup-Letup) sends `p_daily = true` with the challenge's day; the database
+  Congak Matematik, Letup-Letup, Lif Fakulti) sends `p_daily = true` with the challenge's day; the database
   allows one per player, game and day. Kejar Lapan's Harian can be run all day, so its runs are
   ordinary rounds ([game contract](docs/game-contract.md), section 6).
 - At most one round per player and game every 10 seconds.

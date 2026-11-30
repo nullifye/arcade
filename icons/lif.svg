@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ab47bc"/>
+      <stop offset="1" stop-color="#6a1b9a"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9aa3ad"/>
+      <stop offset="0.5" stop-color="#dde3e9"/>
+      <stop offset="1" stop-color="#9aa3ad"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <!-- The floor display above the doors. -->
+  <rect x="34" y="12" width="28" height="12" rx="3" fill="#111317"/>
+  <text x="48" y="21.5" font-family="Arial Black, sans-serif" font-size="9" font-weight="900" fill="#7dffa8" text-anchor="middle">▲ 6</text>
+  <!-- The lift, doors half open, someone inside. -->
+  <rect x="22" y="28" width="52" height="58" rx="4" fill="#e8e2d4"/>
+  <g transform="translate(48 84)">
+    <path d="M-4 -16v14M4 -16v14" stroke="#2f3547" stroke-width="4" stroke-linecap="round"/>
+    <rect x="-8" y="-34" width="16" height="20" rx="5" fill="#f2a93b"/>
+    <path d="M-8 -30q-1 -15 8 -15t8 15z" fill="#f7a8c4"/>
+    <circle cy="-40" r="5.5" fill="#e0ad84"/>
+    <circle cx="-2" cy="-40" r="0.9" fill="#1b1b1b"/>
+    <circle cx="2" cy="-40" r="0.9" fill="#1b1b1b"/>
+  </g>
+  <rect x="22" y="28" width="15" height="58" fill="url(#steel)"/>
+  <rect x="59" y="28" width="15" height="58" fill="url(#steel)"/>
+  <rect x="22" y="28" width="52" height="58" rx="4" fill="none" stroke="#3b3346" stroke-width="3"/>
+  <!-- The call buttons. -->
+  <circle cx="83" cy="52" r="4" fill="#f6c54f"/>
+  <circle cx="83" cy="63" r="4" fill="#5a5066"/>
+</svg>

@@ -152,6 +152,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'lif',
+    name: 'Lif Fakulti',
+    desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',
+    url: 'https://nullifye.github.io/warga-games/lif/',
+    icon: 'icons/lif.svg',
+    category: 'arked',
+    tags: ['Harian', 'Strategi', 'Kampus'],
+    status: 'live',
+  },
+  {
     id: 'silang-kata',
     name: 'Silang Kata',
     desc: 'Isi petak silang kata dengan istilah kampus dan budaya.',

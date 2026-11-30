@@ -135,7 +135,7 @@ So every game feels like one app:
   catalogue. Its round **must** be sent with `p_daily = true` and `p_play_date` = the
   challenge's day, so the database refuses a second one that day even if the phone's record is
   lost; a `23505` reply then counts as sent (Teka Kata, Duga Kata, Congak Matematik,
-  Letup-Letup). A daily course that may be replayed all day (Kejar Lapan's Harian) is not a
+  Letup-Letup, Lif Fakulti). A daily course that may be replayed all day (Kejar Lapan's Harian) is not a
   one-try challenge: its runs are ordinary rounds, without the mark.
 - Icons: a 64×64 SVG on the purple `#4a2380` rounded square (`rx="14"`), the same file in the
   game and in the hub's `icons/`.
