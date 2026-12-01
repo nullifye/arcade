@@ -102,7 +102,12 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- three), less up to half for the points the bot took, so at most 1,500. A point takes at
   -- least ~2 s (a 1.3 s pause, the toss, the flight) and a win needs 11 points (22 in a best of
   -- three): under 45 a second (a simulation of 3,000 instant serves found at most ~31); 50.
-  ('raja-ping-pong', 'Raja Ping Pong', 1500, 50)
+  ('raja-ping-pong', 'Raja Ping Pong', 1500, 50),
+  -- Bina Kata: one round per Cabaran Harian (90 s) or Main Bebas (60, 90 or 120 s). A word is
+  -- worth 10 (3 letters) to 200 (8), and 60 more for each letter after; a strong player finds
+  -- about 40 words, some 3,000 points, in 2 minutes, and the game caps a round at 6,000. A word
+  -- takes a moment to trace, and the game never sends more than 150 a second of play.
+  ('bina-kata', 'Bina Kata',      6000,  150)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,

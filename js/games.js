@@ -52,6 +52,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'bina-kata',
+    name: 'Bina Kata',
+    desc: 'Leret huruf dan bina seberapa banyak perkataan Melayu sebelum masa tamat.',
+    url: 'https://nullifye.github.io/warga-games/bina-kata/',
+    icon: 'icons/bina-kata.svg',
+    category: 'kata',
+    tags: ['Harian', 'Perkataan', 'Bermasa'],
+    status: 'live',
+  },
+  {
     id: 'kejar-lapan',
     name: 'Kejar Lapan',
     desc: 'Pecut ke destinasi sebelum pukul 8:00.',
