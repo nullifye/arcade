@@ -8,6 +8,8 @@ import { formatPlayTime, formatPoints, timeAgo } from './format.js';
 import { initInstall } from './install.js';
 import { USER_TYPES, CAMPUSES, NON_UITM_CAMPUS, userTypeLabel } from './profile-options.js';
 import { enhanceSelect, refreshSelect, closeSelectSheet } from './select.js';
+import { ACCOUNT_KEY, linkAccount, saveAccountProfile, waitForAccount } from './account.js';
+import { uuid } from './uuid.js';
 import {
   initAppsWarga,
   appsWargaAllowedUserTypes,
@@ -19,7 +21,7 @@ import {
 
 const $ = (sel) => document.querySelector(sel);
 const LIVE = GAMES.filter((g) => g.status === 'live');
-const SHARED_KEYS = [PROFILE_KEY, ...LIVE.map((g) => gameKey(g.id))];
+const SHARED_KEYS = [PROFILE_KEY, ACCOUNT_KEY, ...LIVE.map((g) => gameKey(g.id))];
 
 let appAllowedTypes = null; // user types the AppsWarga account may use (null = any)
 let afterProfile = null;
@@ -47,14 +49,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-function uuid() {
-  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  const b = globalThis.crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  const hex = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
 
 /**
  * Reloads with fresh files: re-downloads every same-site file this page loaded, bypassing the
@@ -168,6 +162,7 @@ function saveProfileFromForm(e) {
   if (!campus) return void ($('#pf-error').textContent = 'Sila pilih kampus.');
   const prev = loadProfile();
   writeShared(PROFILE_KEY, { playerId: prev?.playerId ?? uuid(), nickname: nickname.slice(0, 20), userType, campus });
+  saveAccountProfile(render); // inside AppsWarga: kept against the email, for a reinstall
   $('#dlg-profile').close('saved');
   render();
   const next = afterProfile;
@@ -267,6 +262,7 @@ function renderProfileChip() {
 // ---------- games ----------
 
 let launching = false;
+let checkingAccount = false; // waiting to hear whether the AppsWarga email already has a profile
 
 /**
  * Opens a game once there's a profile (asking for one first). The tapped button shows a spinner
@@ -275,8 +271,19 @@ let launching = false;
 function play(game, button) {
   if (launching) return;
   if (!loadProfile()) {
-    afterProfile = () => play(game, button);
-    return openProfile();
+    // Inside AppsWarga, a reinstalled phone first asks whether the email already has a profile,
+    // so a returning player isn't asked again (outside AppsWarga this goes straight on).
+    if (checkingAccount) return;
+    checkingAccount = true;
+    button?.classList.add('is-launching');
+    waitForAccount(render).then(() => {
+      checkingAccount = false;
+      button?.classList.remove('is-launching');
+      if (loadProfile()) return play(game, button);
+      afterProfile = () => play(game, button);
+      openProfile();
+    });
+    return;
   }
   launching = true;
   document.body.classList.add('launching');
@@ -655,7 +662,8 @@ function init() {
   });
 
   render();
-  syncShared(SHARED_KEYS, render);
+  // Inside AppsWarga: AppsWarga's copy first, then the account (a reinstall gets its player back).
+  syncShared(SHARED_KEYS, render).then(() => linkAccount(render));
   requestAnimationFrame(() => notifyAppReady());
   // Prefetch the games once the hub has loaded and the phone has a quiet moment.
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));

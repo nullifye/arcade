@@ -70,6 +70,7 @@ same site).
 |---|---|---|
 | `arked.profile` | `{ playerId, nickname, userType, campus }` | the hub, or a game's profile form |
 | `arked.game.<id>` | `{ lastPlayedAt, daily }` | the game (the hub writes `lastPlayedAt` when it opens it) |
+| `arked.account` | `{ login, playerId, pending? }` | the kit's `account.js`, inside AppsWarga |
 
 - `playerId`: a random UUID, made once per player and never shown to anyone.
 - `nickname`: 1–20 characters. `userType`: `pelajar`, `staf`, `alumni` or `awam`. `campus`:
@@ -87,7 +88,23 @@ another game's key. A game without a profile asks for one before play (and write
 `arked.theme` (the last AppsWarga palette) is a same-site convenience only, so the first paint
 already has the user's colours; a game on another host simply doesn't get it.
 
-The kit: `shared-store.js`, `profile.js`, `profile-options.js`.
+The kit: `shared-store.js`, `profile.js`, `profile-options.js`, `account.js`.
+
+**The AppsWarga account.** AppsWarga's storage is on the phone only, so a reinstall (or a new
+phone) would lose `arked.profile` and its `playerId`. Inside AppsWarga, the kit's `account.js`
+keeps the profile in Supabase against the signed-in email (`arked_link`, with AppsWarga's
+signed `getUserSession` token):
+
+- After syncing the shared values on load, call `linkAccount(onProfile)`: it binds the email
+  to this phone's profile, or replaces the phone's profile with the one the email already has
+  (calling `onProfile`, so the page shows it).
+- Before asking a player with no profile for one, wait for `waitForAccount(onProfile)` (at most
+  4 s, and at once outside AppsWarga), so a returning player isn't asked again.
+- After the profile form saves, call `saveAccountProfile(onProfile)`.
+
+`profile.js` (`initProfile`, `withProfile`) already does all three; a game with its own profile
+form (Teka Kata) calls them itself. None of it ever blocks play: offline, or before the server
+is set up, the phone's profile is used as before.
 
 ## 5. Scores
 

@@ -88,6 +88,13 @@ Games can live on any host (GitHub Pages, Vercel, …), so nothing relies on one
   only store.
   - `arked.profile`: `{ playerId, nickname, userType, campus }`
   - `arked.game.<id>`: `{ lastPlayedAt, daily: { date, status: 'playing' | 'done', won?, score? } | null }`
+  - `arked.account`: `{ login, playerId, pending? }`
+- **The player's account:** `js/account.js`. AppsWarga's storage is on the phone only, so a
+  reinstall used to start a new player. Inside AppsWarga, the hub and every game send
+  AppsWarga's signed token (`getUserSession`) to `arked_link`, which checks it in the database
+  and keeps the player id and profile against the sign-in email (`arked_accounts`). A
+  reinstalled phone, or a new one, gets them back; an edited profile is saved with
+  `arked_save_profile`. Offline, or before setup step 2 below, everything works as before.
 - **Combined points:** `supabase/arked.sql`. Every game reports each round with `arked_record`
   (warga-games `shared/leaderboard.js`). The hub reads `arked_player_summary(p_player_id)`.
 - **Back to the hub:** each game walks the browser history back to the hub's page, so the hub
@@ -132,14 +139,17 @@ implements the contract; a game on another host (e.g. Vercel) copies that folder
 ## Files kept in step with warga-games
 
 `js/appswarga.js`, `js/select.js`, `js/profile-options.js`, `js/config.js`,
-`js/shared-store.js`, and the shared parts of `css/style.css` (tokens, buttons, header,
+`js/shared-store.js`, `js/account.js`, `js/uuid.js`, and the shared parts of `css/style.css` (tokens, buttons, header,
 dialogs, dropdown) are copies of `warga-games/shared/`. Change them in both repos.
 
 ## Setup
 
 1. Run `supabase/arked.sql` in the Supabase SQL Editor (it is safe to run again after changes;
    `arked_games` rows are updated in place).
-2. In AppsWarga's Mini Apps manager, for the Arked Warga listing:
+2. For player accounts: in AppsWarga admin, reveal Arked Warga's mini-app secret and note its
+   webapp id, then fill in `arked_config` with the insert at the end of `arked.sql`. Run that
+   insert again whenever the secret is rotated in AppsWarga.
+3. In AppsWarga's Mini Apps manager, for the Arked Warga listing:
    - start URL `https://nullifye.github.io/arcade/`;
    - allowed hosts: every game host (`nullifye.github.io` for now);
    - icon `icon-512.png`;

@@ -13,10 +13,24 @@
 --       arked_player_summary  one player's points, play time and rounds, per game (the hub)
 --       arked_top             players by points: one game or all, one day or all time
 --       arked_campus_rank     campuses by points: one game or all
+--       arked_link            inside AppsWarga: binds the signed-in email to a player id and
+--                             profile, or gives a reinstalled phone its old ones back
+--       arked_save_profile    inside AppsWarga: keeps the account's profile up to date
+--   * Those two take AppsWarga's token (getUserSession: a JWT, HS256, 15 minutes) and check
+--     its signature, issuer, audience and expiry here, with the mini-app secret in
+--     arked_config, so nobody can claim another person's email. The email stays in
+--     arked_accounts, which the browser can't read; it is only ever returned to its owner.
+--   * arked_merge_player is for the admin (SQL editor only): it joins a player's older id
+--     (from before a reinstall) into their account.
 --   * Games are client-trusted (points and time come from the browser), so the checks bound
 --     abuse; they can't fully prevent it.
 
 -- ---------------------------------------------------------------- tables
+
+-- pgcrypto's hmac() checks AppsWarga's token signature (Supabase keeps extensions in their own
+-- schema).
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- Games that may report rounds. Add a row when a new game goes live (same id as the hub's
 -- js/games.js). A round may score at most max_points, and at most max_points_per_sec for
@@ -155,10 +169,35 @@ alter table public.arked_plays
   alter column user_type set not null,
   alter column campus    set not null;
 
+-- AppsWarga accounts: each sign-in email's player id and profile, so a player who reinstalls
+-- AppsWarga (its storage is on the phone only) or moves to a new phone gets them back. Only
+-- arked_link / arked_save_profile write here, after checking AppsWarga's signed token.
+create table if not exists public.arked_accounts (
+  login       text        primary key check (login = lower(btrim(login)) and char_length(login) between 3 and 320),
+  player_id   uuid        not null unique,
+  nickname    text        not null check (char_length(nickname) between 1 and 20),
+  user_type   text        not null check (user_type in ('pelajar', 'staf', 'alumni', 'awam')),
+  campus      text        not null check (char_length(campus) between 1 and 60),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+-- Settings only these functions read: AppsWarga's mini-app secret for Arked Warga
+-- ('miniapp_secret', the 43-character string, used as-is) and its webapp id ('miniapp_id', the
+-- token's aud). Not in this file; fill them in once (see the end of the file).
+create table if not exists public.arked_config (
+  key    text primary key,
+  value  text not null
+);
+
 alter table public.arked_games enable row level security;
 alter table public.arked_plays enable row level security;
+alter table public.arked_accounts enable row level security;
+alter table public.arked_config enable row level security;
 revoke all on table public.arked_games from anon, authenticated;
 revoke all on table public.arked_plays from anon, authenticated;
+revoke all on table public.arked_accounts from anon, authenticated;
+revoke all on table public.arked_config from anon, authenticated;
 
 -- ---------------------------------------------------------------- indexes
 
@@ -183,6 +222,11 @@ drop function if exists public.arked_campus_rank(text, int);
 drop function if exists public.arked_player_totals(text, date);
 -- Teka Kata's old cg_scores table is retired; this copied its rounds in.
 drop function if exists public.arked_copy_cg_score();
+drop function if exists public.arked_b64url(text);
+drop function if exists public.arked_verify_token(text);
+drop function if exists public.arked_link(text, uuid, text, text, text);
+drop function if exists public.arked_save_profile(text, text, text, text);
+drop function if exists public.arked_merge_player(text, uuid);
 
 -- A game reports one finished round, with the player's current profile.
 --   p_daily      true for a daily challenge round: at most one per player, game and day
@@ -365,6 +409,204 @@ as $$
   limit least(greatest(coalesce(p_limit, 50), 1), 100);
 $$;
 
+-- ---------------------------------------------------------------- AppsWarga accounts
+
+-- base64url (a JWT's parts, no padding) to bytes.
+create function public.arked_b64url(p text)
+returns bytea
+language sql
+immutable
+set search_path = ''
+as $$
+  select decode(rpad(translate(p, '-_', '+/'), (char_length(p) + 3) / 4 * 4, '='), 'base64');
+$$;
+
+-- Checks AppsWarga's token (getUserSession's `token`: a JWT signed HS256 with Arked Warga's
+-- mini-app secret) and returns the signed-in email, lower case. Raises 28000 for a bad,
+-- expired or foreign token, 55000 when arked_config isn't filled in.
+create function public.arked_verify_token(p_token text)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_secret text;
+  v_aud    text;
+  v_parts  text[] := string_to_array(coalesce(p_token, ''), '.');
+  v_header jsonb;
+  v_claims jsonb;
+  v_sig    text;
+  v_login  text;
+begin
+  select c.value into v_secret from public.arked_config c where c.key = 'miniapp_secret';
+  select c.value into v_aud    from public.arked_config c where c.key = 'miniapp_id';
+  if coalesce(v_secret, '') = '' or coalesce(v_aud, '') = '' then
+    raise exception 'Akaun AppsWarga belum disediakan' using errcode = '55000';
+  end if;
+  if coalesce(array_length(v_parts, 1), 0) <> 3 then
+    raise exception 'Token tidak sah' using errcode = '28000';
+  end if;
+  begin
+    v_header := convert_from(public.arked_b64url(v_parts[1]), 'UTF8')::jsonb;
+    v_claims := convert_from(public.arked_b64url(v_parts[2]), 'UTF8')::jsonb;
+  exception when others then
+    raise exception 'Token tidak sah' using errcode = '28000';
+  end;
+  -- Only HS256: never "none", never another algorithm the header asks for.
+  if v_header->>'alg' is distinct from 'HS256' then
+    raise exception 'Token tidak sah' using errcode = '28000';
+  end if;
+  v_sig := rtrim(translate(encode(extensions.hmac(
+             convert_to(v_parts[1] || '.' || v_parts[2], 'UTF8'), convert_to(v_secret, 'UTF8'), 'sha256'),
+           'base64'), '+/', '-_'), '=');
+  if v_sig <> v_parts[3] then
+    raise exception 'Token tidak sah' using errcode = '28000';
+  end if;
+  if v_claims->>'iss' is distinct from 'appswarga'
+     or not (v_claims->>'aud' = v_aud
+             or (jsonb_typeof(v_claims->'aud') = 'array' and v_claims->'aud' ? v_aud))
+     or jsonb_typeof(v_claims->'exp') is distinct from 'number'
+     or (v_claims->>'exp')::numeric < extract(epoch from now()) - 60 then
+    raise exception 'Token tidak sah' using errcode = '28000';
+  end if;
+  v_login := lower(btrim(v_claims->>'userLogin'));
+  if coalesce(char_length(v_login), 0) not between 3 and 320 then
+    raise exception 'Token tidak sah' using errcode = '28000';
+  end if;
+  return v_login;
+end;
+$$;
+
+-- Inside AppsWarga, on load and when a profile is first saved: binds the signed-in email to
+-- this phone's player id and profile, or hands back the ones the email already has.
+--   * The email has an account: returns it ({login, player_id, nickname, user_type, campus});
+--     the phone takes it, so a reinstall gets its old player back.
+--   * No account, and the phone has a profile: binds them and returns the account. If that
+--     player id already belongs to another email (a shared phone), returns {conflict: true}:
+--     the phone makes a new id for this person and calls again.
+--   * No account and no profile yet (p_player_id null): returns null.
+create function public.arked_link(
+  p_token      text,
+  p_player_id  uuid default null,
+  p_nickname   text default null,
+  p_user_type  text default null,
+  p_campus     text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_login text := public.arked_verify_token(p_token);
+  v_acc   public.arked_accounts;
+begin
+  select * into v_acc from public.arked_accounts a where a.login = v_login;
+  if not found then
+    if p_player_id is null then
+      return null;
+    end if;
+    if char_length(btrim(coalesce(p_nickname, ''))) not between 1 and 20
+       or p_user_type is null or p_user_type not in ('pelajar', 'staf', 'alumni', 'awam')
+       or char_length(btrim(coalesce(p_campus, ''))) not between 1 and 60 then
+      raise exception 'Profil tidak sah' using errcode = '22023';
+    end if;
+    if exists (select 1 from public.arked_accounts a where a.player_id = p_player_id) then
+      return jsonb_build_object('conflict', true);
+    end if;
+    begin
+      insert into public.arked_accounts (login, player_id, nickname, user_type, campus)
+      values (v_login, p_player_id, btrim(p_nickname), p_user_type, btrim(p_campus))
+      returning * into v_acc;
+    exception when unique_violation then
+      -- Another phone of the same email linked at the same moment, or the id was just taken.
+      select * into v_acc from public.arked_accounts a where a.login = v_login;
+      if not found then
+        return jsonb_build_object('conflict', true);
+      end if;
+    end;
+  end if;
+  return jsonb_build_object('login', v_acc.login, 'player_id', v_acc.player_id,
+    'nickname', v_acc.nickname, 'user_type', v_acc.user_type, 'campus', v_acc.campus);
+end;
+$$;
+
+-- Inside AppsWarga, when the player edits their profile: saves it to their account (the
+-- player id never changes here). Returns the account, or null if the email has none yet.
+create function public.arked_save_profile(
+  p_token      text,
+  p_nickname   text,
+  p_user_type  text,
+  p_campus     text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_login text := public.arked_verify_token(p_token);
+  v_acc   public.arked_accounts;
+begin
+  if char_length(btrim(coalesce(p_nickname, ''))) not between 1 and 20
+     or p_user_type is null or p_user_type not in ('pelajar', 'staf', 'alumni', 'awam')
+     or char_length(btrim(coalesce(p_campus, ''))) not between 1 and 60 then
+    raise exception 'Profil tidak sah' using errcode = '22023';
+  end if;
+  update public.arked_accounts a
+  set nickname = btrim(p_nickname), user_type = p_user_type, campus = btrim(p_campus), updated_at = now()
+  where a.login = v_login
+  returning * into v_acc;
+  if not found then
+    return null;
+  end if;
+  return jsonb_build_object('login', v_acc.login, 'player_id', v_acc.player_id,
+    'nickname', v_acc.nickname, 'user_type', v_acc.user_type, 'campus', v_acc.campus);
+end;
+$$;
+
+-- Admin only (the SQL editor; the browser can't call it): moves an older player id's rounds
+-- (e.g. from before a reinstall, made before accounts existed) into an email's account. A
+-- Cabaran Harian round of the old id that clashes with the account's own for the same game and
+-- day is dropped (one per player, game and day). Returns how many rounds moved and were dropped.
+--   Find old ids by nickname:
+--     select player_id, max(nickname) as nickname, count(*) as rounds, max(created_at) as last
+--     from arked_plays where nickname ilike '%ali%' group by player_id order by last desc;
+--   Then: select * from arked_merge_player('ali@uitm.edu.my', '<old player_id>');
+create function public.arked_merge_player(p_login text, p_old_id uuid)
+returns table (moved bigint, dropped bigint)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_new     uuid;
+  v_moved   bigint;
+  v_dropped bigint;
+begin
+  select a.player_id into v_new from public.arked_accounts a where a.login = lower(btrim(p_login));
+  if not found then
+    raise exception 'Tiada akaun untuk %', p_login using errcode = '22023';
+  end if;
+  if p_old_id is null or p_old_id = v_new then
+    raise exception 'ID lama tidak sah' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.arked_accounts a where a.player_id = p_old_id) then
+    raise exception 'ID itu milik akaun lain' using errcode = '22023';
+  end if;
+  delete from public.arked_plays o
+  where o.player_id = p_old_id and o.daily
+    and exists (select 1 from public.arked_plays n
+                where n.player_id = v_new and n.daily and n.game = o.game and n.play_date = o.play_date);
+  get diagnostics v_dropped = row_count;
+  update public.arked_plays set player_id = v_new where player_id = p_old_id;
+  get diagnostics v_moved = row_count;
+  return query select v_moved, v_dropped;
+end;
+$$;
+
 -- ---------------------------------------------------------------- access
 
 revoke all on function public.arked_player_totals(text, date) from public, anon, authenticated;
@@ -376,3 +618,23 @@ grant execute on function public.arked_record(uuid, text, int, int, text, text, 
 grant execute on function public.arked_player_summary(uuid) to anon, authenticated;
 grant execute on function public.arked_top(text, uuid, date, int) to anon, authenticated;
 grant execute on function public.arked_campus_rank(text, int) to anon, authenticated;
+-- Supabase grants new functions to anon by default, so the private ones are revoked by name.
+revoke all on function public.arked_b64url(text) from public, anon, authenticated;
+revoke all on function public.arked_verify_token(text) from public, anon, authenticated;
+revoke all on function public.arked_merge_player(text, uuid) from public, anon, authenticated;
+revoke all on function public.arked_link(text, uuid, text, text, text) from public;
+revoke all on function public.arked_save_profile(text, text, text, text) from public;
+grant execute on function public.arked_link(text, uuid, text, text, text) to anon, authenticated;
+grant execute on function public.arked_save_profile(text, text, text, text) to anon, authenticated;
+
+-- ---------------------------------------------------------------- setup (once, by hand)
+-- AppsWarga accounts need Arked Warga's mini-app secret and webapp id, from AppsWarga admin
+-- (manageMiniAppSecret -> reveal). They are not kept in this file. Run, with the real values:
+--
+--   insert into public.arked_config (key, value) values
+--     ('miniapp_secret', '<the 43-character secret>'),
+--     ('miniapp_id',     '<Arked Warga''s webapp id>')
+--   on conflict (key) do update set value = excluded.value;
+--
+-- Run it again whenever the secret is rotated in AppsWarga (the old one stops working at once).
+-- Until then, arked_link and arked_save_profile answer 55000 and the games carry on as before.
