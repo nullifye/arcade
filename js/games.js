@@ -6,8 +6,8 @@
 //   url     the game's https address, on any host listed in AppsWarga's allowed hosts
 //   icon    square image in this repo (icons/), shown at 48 px
 //   category  one of CATEGORIES: the section it is listed under, and its filter chip
-//   tags    up to 3 short labels shown on its row and matched by the search ('Harian': it has a
-//           Cabaran Harian, and is listed under that chip)
+//   tags    2–3 short labels shown on its row, all matched by the search; plus 'Harian' first when
+//           it has a Cabaran Harian (not shown, as nearly every game has one; found by a search)
 //   status  'live' (playable) or 'soon' (listed under Akan Datang, not playable)
 
 /** The sections of the list, in order, and the filter chips. */
@@ -28,7 +28,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/teka-kata/',
     icon: 'icons/teka-kata.svg',
     category: 'kata',
-    tags: ['Harian', 'Kriptogram'],
+    tags: ['Harian', 'Kriptogram', 'Frasa', 'Logik'],
     status: 'live',
   },
   {
@@ -38,7 +38,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/ular/',
     icon: 'icons/ular.svg',
     category: 'arked',
-    tags: ['Refleks', 'Klasik'],
+    tags: ['Klasik', 'Refleks', 'Tanpa Henti'],
     status: 'live',
   },
   {
@@ -48,7 +48,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/duga-kata/',
     icon: 'icons/duga-kata.svg',
     category: 'kata',
-    tags: ['Harian', 'Logik'],
+    tags: ['Harian', 'Perkataan', '5 Huruf', 'Logik'],
     status: 'live',
   },
   {
@@ -58,7 +58,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/bina-kata/',
     icon: 'icons/bina-kata.svg',
     category: 'kata',
-    tags: ['Harian', 'Perkataan', 'Bermasa'],
+    tags: ['Harian', 'Perkataan', 'Leret', 'Bermasa'],
     status: 'live',
   },
   {
@@ -68,7 +68,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/kejar-lapan/',
     icon: 'icons/kejar-lapan.svg',
     category: 'arked',
-    tags: ['Harian', 'Refleks', '3D'],
+    tags: ['Harian', 'Refleks', 'Kampus', '3D'],
     status: 'live',
   },
   {
@@ -78,7 +78,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/2048/',
     icon: 'icons/2048.svg',
     category: 'teka-teki',
-    tags: ['Nombor', 'Santai'],
+    tags: ['Nombor', 'Klasik', 'Santai'],
     status: 'live',
   },
   {
@@ -88,7 +88,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/blok/',
     icon: 'icons/blok.svg',
     category: 'teka-teki',
-    tags: ['Santai', 'Strategi'],
+    tags: ['Susun', 'Strategi', 'Santai'],
     status: 'live',
   },
   {
@@ -98,7 +98,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/memori/',
     icon: 'icons/memori.svg',
     category: 'minda',
-    tags: ['Ingatan', 'Bermasa'],
+    tags: ['Ingatan', 'Kad', 'Bermasa'],
     status: 'live',
   },
   {
@@ -128,7 +128,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/raja-ping-pong/',
     icon: 'icons/raja-ping-pong.svg',
     category: 'sukan',
-    tags: ['Harian', 'Lawan AI', '3D'],
+    tags: ['Harian', 'Lawan AI', 'Refleks', '3D'],
     status: 'live',
   },
   {
@@ -148,7 +148,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/congak/',
     icon: 'icons/congak.svg',
     category: 'minda',
-    tags: ['Harian', 'Matematik', 'Bermasa'],
+    tags: ['Harian', 'Matematik', 'Kira Pantas', 'Bermasa'],
     status: 'live',
   },
   {
@@ -158,7 +158,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/letup-letup/',
     icon: 'icons/letup-letup.svg',
     category: 'teka-teki',
-    tags: ['Harian', 'Padan 3', 'Refleks'],
+    tags: ['Harian', 'Padan 3', 'Refleks', 'Warna'],
     status: 'live',
   },
   {
@@ -168,7 +168,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/jalan/',
     icon: 'icons/jalan.svg',
     category: 'arked',
-    tags: ['Harian', 'Platform', 'Helah'],
+    tags: ['Harian', 'Platform', 'Helah', 'Mencabar'],
     status: 'live',
   },
   {
@@ -178,7 +178,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/uji-minda/',
     icon: 'icons/uji-minda.svg',
     category: 'minda',
-    tags: ['Harian', 'IQ', 'Bermasa'],
+    tags: ['Harian', 'IQ', 'Logik', 'Bermasa'],
     status: 'live',
   },
   {
@@ -188,7 +188,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/lif/',
     icon: 'icons/lif.svg',
     category: 'arked',
-    tags: ['Harian', 'Strategi', 'Kampus'],
+    tags: ['Harian', 'Strategi', 'Kampus', 'Simulasi'],
     status: 'live',
   },
   {
@@ -198,7 +198,7 @@ export const GAMES = [
     url: null,
     icon: 'icons/silang-kata.svg',
     category: 'kata',
-    tags: [],
+    tags: ['Perkataan', 'Budaya'],
     status: 'soon',
   },
   {
@@ -226,7 +226,7 @@ export function gameProblems(g) {
   if (!['live', 'soon'].includes(g.status)) out.push("status must be 'live' or 'soon'");
   if (!g.icon?.startsWith('icons/')) out.push('icon must be in icons/');
   if (!CATEGORIES.some((c) => c.id === g.category)) out.push(`category must be one of ${CATEGORIES.map((c) => c.id).join(', ')}`);
-  if (!Array.isArray(g.tags) || g.tags.length > 3) out.push('tags: up to 3');
+  if (!Array.isArray(g.tags) || g.tags.filter((t) => t !== 'Harian').length > 3) out.push('tags: up to 3 shown (besides Harian)');
   if (g.status === 'live') {
     let url = null;
     try {

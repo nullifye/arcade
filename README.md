@@ -22,12 +22,14 @@ pinned at the top while the list scrolls.
 - **Search** ("Cari permainan"): every word typed must start a word of a game's name,
   description, labels or category, ignoring case and accents. Esc or ✕ clears it; "/" jumps to
   it on a keyboard.
-- **Filter chips**: Semua, each category with its number of playable games, and Cabaran Harian
-  (games labelled Harian). The chip chosen is kept for the visit (back from a game).
+- **Filter chips**: Semua, then each category with its number of playable games. The chip chosen
+  is kept for the visit (back from a game). Nearly every game has a Cabaran Harian, so there's
+  no chip for it.
 - **The list**: with Semua and no search, a section per category (`CATEGORIES` in `js/games.js`:
   Asah Minda, Arked, Kata, Tradisional, Teka-teki, Sukan), then Akan Datang; with a chip or a search, one list
   of what matches (playable games first) with a count, or "Tiada permainan untuk …". Each game is
-  a row: icon, name, two lines of description, labels (Cabaran Harian in gold), and **Main**;
+  a row: icon, name, two lines of description, labels (not `Harian`, which nearly every game
+  has; a search for "harian" still finds them), and **Main**;
   the whole row opens the game. Filtering and search are in `js/catalog.js` (unit-tested).
 - **Profile**: nickname, category (Pelajar, Staf, Alumni, Awam) and campus, shared by every
   game. Inside AppsWarga, only the categories the app allows for the signed-in user can be
@@ -126,7 +128,7 @@ and recording rounds with `arked_record`. Games live in the `warga-games` repo
 implements the contract; a game on another host (e.g. Vercel) copies that folder.
 
 1. Add an entry to `js/games.js` (`id`, `name`, `desc`, `url`, `icon`, a `category` from
-   `CATEGORIES`, up to 3 `tags` (`Harian` if it has a Cabaran Harian),
+   `CATEGORIES`, 2–3 shown `tags`, plus `Harian` first if it has a Cabaran Harian (not shown),
    `status: 'soon'` for an Akan Datang card) and its icon to `icons/<id>.svg`. Icons are 64×64
    SVGs on the purple `#4a2380` rounded square (`rx="14"`); use a copy of the game's own
    `icon.svg`. `npm test` checks the entry.

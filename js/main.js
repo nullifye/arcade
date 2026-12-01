@@ -1,7 +1,7 @@
 // Arked Warga: the game list (by category, with search and filter chips), the shared profile, the
 // last game played and combined points.
 import { GAMES, CATEGORIES, launchUrl } from './games.js';
-import { listView, chips as filterChips } from './catalog.js';
+import { listView, chips as filterChips, DAILY_TAG } from './catalog.js';
 import { fetchSummary, pointsConfigured } from './points.js';
 import { PROFILE_KEY, gameKey, migrateLocal, readShared, syncShared, writeShared } from './shared-store.js';
 import { formatPlayTime, formatPoints, timeAgo } from './format.js';
@@ -357,7 +357,8 @@ function gameRow(g) {
   const body = h('div', 'game-body');
   body.append(h('h3', null, g.name), h('p', 'game-desc', g.desc));
   const tags = h('div', 'game-tags');
-  for (const t of g.tags) tags.append(h('span', `tag${t === 'Harian' ? ' tag-daily' : ''}`, t === 'Harian' ? 'Cabaran Harian' : t));
+  // Nearly every game has a Cabaran Harian, so its label isn't shown (it still finds them in a search).
+  for (const t of g.tags.filter((t) => t !== DAILY_TAG)) tags.append(h('span', 'tag', t));
   if (tags.childElementCount) body.append(tags);
   li.append(icon, body);
   if (live) {

@@ -1561,11 +1561,6 @@ html.appswarga-fullscreen.aw-close-visible .hub-top {
   color: var(--ink-2);
 }
 
-.game-tags .tag-daily {
-  background: color-mix(in srgb, var(--gold) 25%, transparent);
-  color: color-mix(in srgb, var(--gold) 40%, var(--ink));
-}
-
 /* Main: a tonal pill (the theme colour, light), as Android lists do. */
 .btn-tonal {
   min-height: 38px;

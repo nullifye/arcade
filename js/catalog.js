@@ -1,7 +1,8 @@
 // What the game list shows for a search and a filter chip. Pure functions (tests/catalog.test.mjs).
 //
-// A filter is 'semua' (all), a category id (games.js CATEGORIES) or 'harian' (games with a
-// Cabaran Harian: the 'Harian' label). A search matches every word typed, in any order, against a
+// A filter is 'semua' (all) or a category id (games.js CATEGORIES); 'harian' (games with a
+// Cabaran Harian: the 'Harian' label) still works, though no chip offers it now that nearly every
+// game has one. A search matches every word typed, in any order, against a
 // game's name, description, labels and category, ignoring case and accents ("congak" finds Congak
 // Matematik; "lawan ai" finds the games against the AI).
 
@@ -57,12 +58,11 @@ export function listView(games, categories, { query = '', filter = 'semua' } = {
   return { sections, count: hits.length };
 }
 
-/** The filter chips: Semua, each category with its playable games, then Cabaran Harian. */
+/** The filter chips: Semua, then each category with its playable games. */
 export function chips(games, categories) {
   const live = games.filter((g) => g.status === 'live');
   return [
     { id: 'semua', name: 'Semua', count: live.length },
     ...categories.map((c) => ({ id: c.id, name: c.name, count: live.filter((g) => g.category === c.id).length })),
-    { id: 'harian', name: 'Cabaran Harian', count: live.filter((g) => inFilter(g, 'harian')).length },
   ].filter((c) => c.id === 'semua' || c.count > 0);
 }

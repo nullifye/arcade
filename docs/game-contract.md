@@ -22,7 +22,7 @@ follows so they feel like one app.
 | What | Where | Rule |
 |---|---|---|
 | Game id | everywhere below | lowercase letters, digits and single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), never changed once live |
-| Catalogue entry | `js/games.js` (`GAMES`) | `id`, `name`, `desc`, `url` (https), `icon` (`icons/<id>.svg`), `category`, up to 3 `tags` (`Harian` when it has a daily challenge), `status` |
+| Catalogue entry | `js/games.js` (`GAMES`) | `id`, `name`, `desc`, `url` (https), `icon` (`icons/<id>.svg`), `category`, 2–3 shown `tags`, plus `Harian` first when it has a daily challenge (not shown), `status` |
 | Score limits | `supabase/arked.sql` (`arked_games`) | `name`, `max_points` (1–100000) and `max_points_per_sec`, each derived from the rules in a comment; run the SQL **before** the game goes live |
 | Host | AppsWarga's Mini Apps manager | a game on a new host must be added to Arked Warga's allowed hosts |
 

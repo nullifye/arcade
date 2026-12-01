@@ -60,11 +60,10 @@ test('a filter or a search: one list, playable games first; nothing found is emp
   assert.deepEqual(listView(GAMES, CATEGORIES, { query: 'zzz' }), { sections: [], count: 0 });
 });
 
-test('chips: Semua, the categories with playable games (and how many), then Cabaran Harian', () => {
+test('chips: Semua, then the categories with playable games (and how many); no Cabaran Harian chip', () => {
   const list = chips(GAMES, CATEGORIES);
-  assert.deepEqual(list.map((c) => c.id), ['semua', 'minda', 'arked', 'kata', 'tradisional', 'teka-teki', 'sukan', 'harian']);
+  assert.deepEqual(list.map((c) => c.id), ['semua', 'minda', 'arked', 'kata', 'tradisional', 'teka-teki', 'sukan']);
   assert.equal(list[0].count, GAMES.filter((g) => g.status === 'live').length);
-  assert.equal(list.find((c) => c.id === 'harian').count, 10);
   // A category with no playable game yet has no chip.
   assert.ok(!chips([{ ...find('silang-kata') }], CATEGORIES).some((c) => c.id === 'kata'));
 });

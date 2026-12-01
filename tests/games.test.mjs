@@ -41,3 +41,13 @@ test('on the dev server, games on nullifye.github.io open locally', () => {
   assert.equal(launchUrl({ url: 'https://nullifye.github.io/teka-kata/' }, dev), 'http://localhost:8080/teka-kata/?dari=arked');
   assert.equal(launchUrl({ url: 'https://game.vercel.app/' }, dev), 'https://game.vercel.app/?dari=arked');
 });
+
+test('every game has 2–3 shown labels, plus Harian first when it has a Cabaran Harian', () => {
+  for (const g of GAMES) {
+    const shown = g.tags.filter((t) => t !== 'Harian');
+    assert.ok(shown.length >= 2 && shown.length <= 3, `${g.id}: ${shown.length} shown labels`);
+    assert.equal(new Set(g.tags).size, g.tags.length, `${g.id}: a label twice`);
+    if (g.tags.includes('Harian')) assert.equal(g.tags[0], 'Harian', `${g.id}: Harian not first`);
+    for (const t of shown) assert.ok(t.length <= 12, `${g.id}: "${t}" is too long for its row`);
+  }
+});
