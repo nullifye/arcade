@@ -351,9 +351,10 @@ as $$
 $$;
 
 -- Every player's totals for one game (or all, p_game null) over one day (p_play_date) or
--- all time (null), ranked: points, then less time, then who played first. Nickname, type
--- and campus are from the player's latest round in the range; a banned player's nickname is
--- masked (arked_mask). Internal.
+-- all time (null), ranked: points, then less time, then who played first. Nickname, type and
+-- campus are the AppsWarga account's (arked_accounts, kept up to date by arked_save_profile), so
+-- a profile change shows on every board at once; without an account, the player's latest round
+-- in the range. A banned player's nickname is masked (arked_mask). Internal.
 create function public.arked_player_totals(p_game text, p_play_date date)
 returns table (
   rank           bigint,
@@ -374,18 +375,19 @@ as $$
          ),
          p.player_id,
          case when b.player_id is null
-              then (array_agg(p.nickname order by p.created_at desc))[1]
-              else public.arked_mask((array_agg(p.nickname order by p.created_at desc))[1]) end,
-         (array_agg(p.user_type order by p.created_at desc))[1],
-         (array_agg(p.campus    order by p.created_at desc))[1],
+              then coalesce(a.nickname, (array_agg(p.nickname order by p.created_at desc))[1])
+              else public.arked_mask(coalesce(a.nickname, (array_agg(p.nickname order by p.created_at desc))[1])) end,
+         coalesce(a.user_type, (array_agg(p.user_type order by p.created_at desc))[1]),
+         coalesce(a.campus,    (array_agg(p.campus    order by p.created_at desc))[1]),
          sum(p.points)::bigint,
          sum(p.seconds)::bigint,
          count(*)
   from public.arked_plays p
   left join public.arked_banned_ids b on b.player_id = p.player_id
+  left join public.arked_accounts a on a.player_id = p.player_id
   where (p_game is null or p.game = p_game)
     and (p_play_date is null or p.play_date = p_play_date)
-  group by p.player_id, b.player_id;
+  group by p.player_id, b.player_id, a.nickname, a.user_type, a.campus;
 $$;
 
 -- Hari Ini (p_play_date given) or Keseluruhan (null) board for one game (or all), top

@@ -116,6 +116,10 @@ all games.
   Kejar Lapan's Harian can be run all day, so its runs are ordinary rounds
   ([game contract](docs/game-contract.md), section 6).
 - At most one round per player and game every 10 seconds.
+- The name, category and campus on a player's board row are their AppsWarga account's
+  (`arked_accounts`), so a profile change shows on every board at once. A player without an
+  account shows the profile from their latest round in that board. The Kampus board counts each
+  round under the campus it was played from.
 - Each round is capped by its game's `arked_games.max_points` and `max_points_per_sec` × seconds.
   The SQL explains each limit from the game's rules; keep it in step with any scoring change.
 
