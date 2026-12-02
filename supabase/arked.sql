@@ -126,7 +126,8 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- The level's base (200 / 400 / 700 / 1,000) plus a time bonus up to the base again, × 1 / 0.8 /
   -- 0.6 for mistakes and × 0.85 a hint: at most 2,000 (Pakar). Each open cell takes two taps (the
   -- cell, then the number); at 0.25 s a tap the fastest Pakar solve (54 open cells) takes about
-  -- 27 s, about 74 a second; 100 leaves room.
+  -- 27 s, about 74 a second; 100 leaves room. Reaching 100 needs every answer known and a tap
+  -- every 0.185 s; a real 2-minute Pakar solve is about 16 a second.
   ('sudoku',    'Sudoku',          2000,  100)
 on conflict (id) do update
   set name = excluded.name,
