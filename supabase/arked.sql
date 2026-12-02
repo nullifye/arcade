@@ -121,7 +121,13 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- worth 10 (3 letters) to 200 (8), and 60 more for each letter after; a strong player finds
   -- about 40 words, some 3,000 points, in 2 minutes, and the game caps a round at 6,000. A word
   -- takes a moment to trace, and the game never sends more than 150 a second of play.
-  ('bina-kata', 'Bina Kata',      6000,  150)
+  ('bina-kata', 'Bina Kata',      6000,  150),
+  -- Sudoku: one round per Cabaran Harian (one puzzle a day, its level by weekday) or Main Bebas.
+  -- The level's base (200 / 400 / 700 / 1,000) plus a time bonus up to the base again, × 1 / 0.8 /
+  -- 0.6 for mistakes and × 0.85 a hint: at most 2,000 (Pakar). Each open cell takes two taps (the
+  -- cell, then the number); at 0.25 s a tap the fastest Pakar solve (54 open cells) takes about
+  -- 27 s, about 74 a second; 100 leaves room.
+  ('sudoku',    'Sudoku',          2000,  100)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
