@@ -32,7 +32,7 @@ test('filters: all, a category, or the games with a Cabaran Harian', () => {
   assert.ok(inFilter(find('ular'), 'arked'));
   assert.ok(!inFilter(find('ular'), 'kata'));
   assert.deepEqual(names(GAMES.filter((g) => g.status === 'live' && inFilter(g, 'harian'))).sort(),
-    ['Bina Kata', 'Congak Matematik', 'Duga Kata', 'Jalan Pulang', 'Kejar Lapan', 'Letup-Letup', 'Lif Fakulti', 'Raja Ping Pong', 'Teka Kata', 'Uji Minda']);
+    ['Bina Kata', 'Congak Matematik', 'Duga Kata', 'Jalan Pulang', 'Kejar Lapan', 'Letup-Letup', 'Lif Fakulti', 'Raja Ping Pong', 'Sudoku', 'Teka Kata', 'Uji Minda']);
 });
 
 test('all games, no search: a section per category in order, then Akan Datang', () => {
@@ -47,7 +47,7 @@ test('all games, no search: a section per category in order, then Akan Datang', 
 
 test('a filter or a search: one list, playable games first; nothing found is empty', () => {
   const puzzles = listView(GAMES, CATEGORIES, { filter: 'teka-teki' });
-  assert.deepEqual(names(puzzles.sections[0].games), ['2048', 'Susun Blok', 'Letup-Letup', 'Susun Nombor']);
+  assert.deepEqual(names(puzzles.sections[0].games), ['2048', 'Susun Blok', 'Letup-Letup', 'Sudoku']);
   const relaxed = listView(GAMES, CATEGORIES, { query: 'santai' });
   assert.deepEqual(names(relaxed.sections[0].games), ['2048', 'Susun Blok']);
   const kata = listView(GAMES, CATEGORIES, { filter: 'kata' });

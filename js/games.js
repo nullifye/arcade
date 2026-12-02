@@ -162,6 +162,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'sudoku',
+    name: 'Sudoku',
+    desc: 'Isi setiap baris, lajur dan kotak dengan 1 hingga 9, tanpa meneka.',
+    url: 'https://nullifye.github.io/warga-games/sudoku/',
+    icon: 'icons/sudoku.svg',
+    category: 'teka-teki',
+    tags: ['Harian', 'Nombor', 'Logik', 'Empat Tahap'],
+    status: 'live',
+  },
+  {
     id: 'jalan',
     name: 'Jalan Pulang',
     desc: 'Jalan ke rumah yang penuh helah. Setiap kali mati, helahnya bertukar!',
@@ -199,16 +209,6 @@ export const GAMES = [
     icon: 'icons/silang-kata.svg',
     category: 'kata',
     tags: ['Perkataan', 'Budaya'],
-    status: 'soon',
-  },
-  {
-    id: 'susun-nombor',
-    name: 'Susun Nombor',
-    desc: 'Teka-teki logik nombor yang mengasah minda.',
-    url: null,
-    icon: 'icons/susun-nombor.svg',
-    category: 'teka-teki',
-    tags: ['Nombor', 'Logik'],
     status: 'soon',
   },
 ];
