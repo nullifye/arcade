@@ -197,14 +197,26 @@ create table if not exists public.arked_config (
   value  text not null
 );
 
+-- Banned players (a vulgar nickname, say), by player id: AppsWarga players and plain-browser
+-- players alike. A banned id can't record a round (arked_record answers 42501), the games won't
+-- start for it (arked_status), and its name shows masked on the boards (BA*****). Set by hand
+-- in the SQL editor: see "Bans" at the end of this file.
+create table if not exists public.arked_banned_ids (
+  player_id   uuid        primary key,
+  reason      text,
+  created_at  timestamptz not null default now()
+);
+
 alter table public.arked_games enable row level security;
 alter table public.arked_plays enable row level security;
 alter table public.arked_accounts enable row level security;
 alter table public.arked_config enable row level security;
+alter table public.arked_banned_ids enable row level security;
 revoke all on table public.arked_games from anon, authenticated;
 revoke all on table public.arked_plays from anon, authenticated;
 revoke all on table public.arked_accounts from anon, authenticated;
 revoke all on table public.arked_config from anon, authenticated;
+revoke all on table public.arked_banned_ids from anon, authenticated;
 
 -- ---------------------------------------------------------------- indexes
 
@@ -234,6 +246,8 @@ drop function if exists public.arked_verify_token(text);
 drop function if exists public.arked_link(text, uuid, text, text, text);
 drop function if exists public.arked_save_profile(text, text, text, text);
 drop function if exists public.arked_merge_player(text, uuid);
+drop function if exists public.arked_mask(text);
+drop function if exists public.arked_status(uuid);
 
 -- A game reports one finished round, with the player's current profile.
 --   p_daily      true for a daily challenge round: at most one per player, game and day
@@ -264,6 +278,9 @@ declare
 begin
   if p_player_id is null then
     raise exception 'Data permainan tidak sah' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.arked_banned_ids b where b.player_id = p_player_id) then
+    raise exception 'Akaun disekat' using errcode = '42501';
   end if;
   select * into v_game from public.arked_games g where g.id = p_game;
   if not found then
@@ -321,9 +338,22 @@ as $$
   order by 3 desc, 1;
 $$;
 
+-- A banned player's nickname as the boards show it: the first two letters, then a star for each
+-- letter after (BANGSAT -> BA*****); a name of one or two letters keeps only its first. Internal.
+create function public.arked_mask(p text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when char_length(p) <= 2 then left(p, 1) || '*'
+              else left(p, 2) || repeat('*', char_length(p) - 2) end;
+$$;
+
 -- Every player's totals for one game (or all, p_game null) over one day (p_play_date) or
 -- all time (null), ranked: points, then less time, then who played first. Nickname, type
--- and campus are from the player's latest round in the range. Internal.
+-- and campus are from the player's latest round in the range; a banned player's nickname is
+-- masked (arked_mask). Internal.
 create function public.arked_player_totals(p_game text, p_play_date date)
 returns table (
   rank           bigint,
@@ -343,16 +373,19 @@ as $$
            order by sum(p.points) desc, sum(p.seconds) asc, min(p.created_at) asc
          ),
          p.player_id,
-         (array_agg(p.nickname  order by p.created_at desc))[1],
+         case when b.player_id is null
+              then (array_agg(p.nickname order by p.created_at desc))[1]
+              else public.arked_mask((array_agg(p.nickname order by p.created_at desc))[1]) end,
          (array_agg(p.user_type order by p.created_at desc))[1],
          (array_agg(p.campus    order by p.created_at desc))[1],
          sum(p.points)::bigint,
          sum(p.seconds)::bigint,
          count(*)
   from public.arked_plays p
+  left join public.arked_banned_ids b on b.player_id = p.player_id
   where (p_game is null or p.game = p_game)
     and (p_play_date is null or p.play_date = p_play_date)
-  group by p.player_id;
+  group by p.player_id, b.player_id;
 $$;
 
 -- Hari Ini (p_play_date given) or Keseluruhan (null) board for one game (or all), top
@@ -385,6 +418,19 @@ as $$
   where t.rank <= least(greatest(coalesce(p_limit, 50), 1), 100)
      or t.player_id = p_player_id
   order by t.rank;
+$$;
+
+-- Whether a player may play: { "banned": true | false }. The games ask on load, so a banned
+-- player is told before a round rather than after it. The reason stays in the database.
+create function public.arked_status(p_player_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object('banned',
+    exists (select 1 from public.arked_banned_ids b where b.player_id = p_player_id));
 $$;
 
 -- Kampus board for one game (or all): campuses by the points of every round played under
@@ -621,10 +667,13 @@ revoke all on function public.arked_record(uuid, text, int, int, text, text, tex
 revoke all on function public.arked_player_summary(uuid) from public;
 revoke all on function public.arked_top(text, uuid, date, int) from public;
 revoke all on function public.arked_campus_rank(text, int) from public;
+revoke all on function public.arked_status(uuid) from public;
+revoke all on function public.arked_mask(text) from public, anon, authenticated;
 grant execute on function public.arked_record(uuid, text, int, int, text, text, text, boolean, date) to anon, authenticated;
 grant execute on function public.arked_player_summary(uuid) to anon, authenticated;
 grant execute on function public.arked_top(text, uuid, date, int) to anon, authenticated;
 grant execute on function public.arked_campus_rank(text, int) to anon, authenticated;
+grant execute on function public.arked_status(uuid) to anon, authenticated;
 -- Supabase grants new functions to anon by default, so the private ones are revoked by name.
 revoke all on function public.arked_b64url(text) from public, anon, authenticated;
 revoke all on function public.arked_verify_token(text) from public, anon, authenticated;
@@ -645,3 +694,21 @@ grant execute on function public.arked_save_profile(text, text, text, text) to a
 --
 -- Run it again whenever the secret is rotated in AppsWarga (the old one stops working at once).
 -- Until then, arked_link and arked_save_profile answer 55000 and the games carry on as before.
+--
+-- ---------------------------------------------------------------- bans (by hand)
+-- A player with a vulgar nickname (or anything else against the rules) is banned by player id.
+-- Find the id from a name on the boards (login is their AppsWarga email, if they have one):
+--
+--   select p.player_id, max(p.nickname) as nickname, a.login, count(*) as rounds,
+--          max(p.created_at) as last
+--   from arked_plays p left join arked_accounts a using (player_id)
+--   where p.nickname ilike '%word%'
+--   group by p.player_id, a.login order by last desc;
+--
+-- Ban:     insert into arked_banned_ids (player_id, reason) values ('<player_id>', 'nama lucah')
+--          on conflict do nothing;
+-- Unban:   delete from arked_banned_ids where player_id = '<player_id>';
+-- Banned:  select b.*, a.login from arked_banned_ids b left join arked_accounts a using (player_id);
+--
+-- An AppsWarga player keeps their id through a reinstall (arked_link), so their ban holds. A
+-- plain-browser player who clears the browser's storage starts with a new id: ban that one too.

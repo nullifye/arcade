@@ -9,8 +9,13 @@
 // email to that profile or hands back the one the email already has. Outside AppsWarga, or
 // without Supabase settings, nothing here does anything.
 //
-// Shared value (JSON), beside arked.profile:
+// Shared values (JSON), beside arked.profile:
 //   arked.account   { login, playerId, pending? }   pending: a profile edit not yet saved to it
+//   arked.ban       { playerId, banned }            the server's last answer for that player id
+//
+// Bans (any player, inside AppsWarga or not): an admin lists a player id in arked_banned_ids
+// (a vulgar nickname, say). refreshBan asks arked_status on load; isBanned / showBanned stop a
+// game from starting; the server refuses the id's rounds anyway (arked_record answers 42501).
 
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { appsWargaSession, inAppsWarga } from './appswarga.js';
@@ -18,6 +23,7 @@ import { PROFILE_KEY, readShared, writeShared } from './shared-store.js';
 import { uuid } from './uuid.js';
 
 export const ACCOUNT_KEY = 'arked.account';
+export const BAN_KEY = 'arked.ban';
 
 const configured = () => Boolean(SUPABASE_URL && SUPABASE_KEY);
 
@@ -132,4 +138,68 @@ export async function saveAccountProfile(onProfile, fetchImpl = globalThis.fetch
   } catch {
     /* stays pending: the next linkAccount sends it */
   }
+}
+
+// ---------- bans ----------
+
+const currentId = () => readShared(PROFILE_KEY)?.playerId ?? null;
+
+/** Whether the current player is banned, by the server's last answer for their player id. */
+export function isBanned() {
+  const ban = readShared(BAN_KEY);
+  const id = currentId();
+  return Boolean(id && ban?.banned && ban.playerId === id);
+}
+
+/** Records a ban the server just reported (a round refused with 42501), until the next check. */
+export function markBanned() {
+  const id = currentId();
+  if (id) writeShared(BAN_KEY, { playerId: id, banned: true });
+}
+
+/**
+ * Asks the server whether the current player is banned (arked_status) and keeps the answer.
+ * Call on load, after linkAccount where there is one, so it asks about the account's player id.
+ * Offline or without Supabase settings it keeps the last answer. Resolves with isBanned(); never
+ * rejects.
+ */
+export async function refreshBan(fetchImpl = globalThis.fetch) {
+  const id = currentId();
+  if (!configured() || !id) return isBanned();
+  try {
+    const res = await rpc('arked_status', { p_player_id: id }, fetchImpl);
+    // The player may have changed (a linked account) while the answer was on its way.
+    if (currentId() === id) writeShared(BAN_KEY, { playerId: id, banned: res?.banned === true });
+  } catch {
+    /* offline, or the server isn't updated yet: keep the last answer */
+  }
+  return isBanned();
+}
+
+/** Tells a banned player why the game won't start. Uses the shared dialog styles; made once. */
+export function showBanned() {
+  let dlg = document.getElementById('dlg-banned');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'dlg-banned';
+    dlg.className = 'dialog';
+    dlg.setAttribute('aria-labelledby', 'banned-title');
+    const title = document.createElement('h2');
+    title.id = 'banned-title';
+    title.textContent = 'Akaun Disekat';
+    const text = document.createElement('p');
+    text.className = 'muted';
+    text.textContent = 'Nama panggilan anda melanggar peraturan Arked Warga, jadi anda tidak boleh bermain buat masa ini.';
+    const actions = document.createElement('div');
+    actions.className = 'dialog-actions';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn btn-primary';
+    close.textContent = 'Tutup';
+    close.addEventListener('click', () => dlg.close());
+    actions.append(close);
+    dlg.append(title, text, actions);
+    document.body.append(dlg);
+  }
+  if (!dlg.open) dlg.showModal();
 }

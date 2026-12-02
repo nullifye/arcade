@@ -125,6 +125,7 @@ with the player's current profile. The database checks every round and rejects:
 | `22023` | unknown game; bad profile; `p_play_date` more than a day from today (Malaysia); points over `max_points`, or over `p_seconds × max_points_per_sec`; `p_seconds` not 1–86400 |
 | `23505` | a second daily-challenge round (`p_daily = true`) for the same player, game and day |
 | `54000` | another round from the same player and game within 10 seconds |
+| `42501` | the player id is banned (`arked_banned_ids`, set by an admin) |
 
 A game **should** show the round as sent, or the error with a way to retry; a daily round
 already recorded (`23505`) counts as sent. Only rounds that score (e.g. against the AI, not
@@ -137,8 +138,14 @@ already recorded (`23505`) counts as sent. Only rounds that score (e.g. against 
 | `arked_top(p_game, p_player_id, p_play_date, p_limit)` | players by total points for one game (`p_game`, or null for all), one day (`p_play_date`) or all time (null); top `p_limit` (1–100) plus the caller's own row (`is_me`). Rows: `rank, nickname, user_type, campus, total_points, total_seconds, plays, is_me` |
 | `arked_campus_rank(p_game, p_limit)` | campuses by total points. Rows: `rank, campus, players, total_points, total_seconds, plays` |
 | `arked_player_summary(p_player_id)` | one player's totals per game (the hub's Jumlah markah card) |
+| `arked_status(p_player_id)` | `{ banned }`: whether the player may play |
 
 The kit: `leaderboard.js` (with `config.js` holding the Supabase address and key).
+
+**Bans.** A banned player can't start a game: the kit's `account.js` asks `arked_status` on
+load (`refreshBan`), and a game's start (the kit's `withProfile`) shows "Akaun Disekat" instead
+(`isBanned`, `showBanned`). A game with its own start **must** check `isBanned()` there too. On
+the boards a banned player's nickname shows masked (`BA*****`).
 
 ## 6. Conventions (should)
 

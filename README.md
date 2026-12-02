@@ -55,7 +55,7 @@ pinned at the top while the list scrolls.
   only when the browser can install it right now (Chrome, Edge, Samsung Internet), never inside
   AppsWarga or in the installed app; the help dialog tells iPhone users to use Kongsi ▸ Tambah ke
   Skrin Utama. There is no service worker, so the installed app needs a connection, like the site.
-- **The version** at the bottom (`index.html`, now 1.20); tap it for a fresh reload. Bump it when
+- **The version** at the bottom (`index.html`, now 1.21); tap it for a fresh reload. Bump it when
   the hub changes.
 
 ## Run locally
@@ -118,6 +118,33 @@ all games.
 - At most one round per player and game every 10 seconds.
 - Each round is capped by its game's `arked_games.max_points` and `max_points_per_sec` × seconds.
   The SQL explains each limit from the game's rules; keep it in step with any scoring change.
+
+### Bans
+
+A player with a vulgar nickname (or anything else against the rules) is banned by player id in
+`arked_banned_ids`, in Supabase's SQL editor. This works for AppsWarga players and plain-browser
+players alike. A banned player:
+- **can't start a game:** the hub and every game ask `arked_status` on load, and show "Akaun
+  Disekat" instead of starting one;
+- **can't record a round:** `arked_record` answers `42501`;
+- **shows masked on the boards:** their nickname appears as its first two letters plus
+  asterisks (`BANGSAT` → `BA*****`), with the same rank and points.
+
+```sql
+-- Find the player id behind a name (login: their AppsWarga email, if any).
+select p.player_id, max(p.nickname) as nickname, a.login, count(*) as rounds, max(p.created_at) as last
+from arked_plays p left join arked_accounts a using (player_id)
+where p.nickname ilike '%word%'
+group by p.player_id, a.login order by last desc;
+
+insert into arked_banned_ids (player_id, reason) values ('<player_id>', 'nama lucah')
+on conflict do nothing;                                        -- ban
+delete from arked_banned_ids where player_id = '<player_id>';  -- unban
+```
+
+- **AppsWarga players** keep their id through a reinstall, so the ban holds.
+- **Plain-browser players** who clear the browser's storage start again with a new id. Ban that
+  one too.
 
 ## Adding a game
 

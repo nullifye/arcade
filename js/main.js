@@ -8,7 +8,7 @@ import { formatPlayTime, formatPoints, timeAgo } from './format.js';
 import { initInstall } from './install.js';
 import { USER_TYPES, CAMPUSES, NON_UITM_CAMPUS, userTypeLabel } from './profile-options.js';
 import { enhanceSelect, refreshSelect, closeSelectSheet } from './select.js';
-import { ACCOUNT_KEY, linkAccount, saveAccountProfile, waitForAccount } from './account.js';
+import { ACCOUNT_KEY, linkAccount, saveAccountProfile, waitForAccount, isBanned, refreshBan, showBanned } from './account.js';
 import { uuid } from './uuid.js';
 import {
   initAppsWarga,
@@ -270,6 +270,7 @@ let checkingAccount = false; // waiting to hear whether the AppsWarga email alre
  */
 function play(game, button) {
   if (launching) return;
+  if (isBanned()) return showBanned(); // account.js: a banned player can't start a game
   if (!loadProfile()) {
     // Inside AppsWarga, a reinstalled phone first asks whether the email already has a profile,
     // so a returning player isn't asked again (outside AppsWarga this goes straight on).
@@ -664,7 +665,10 @@ function init() {
 
   render();
   // Inside AppsWarga: AppsWarga's copy first, then the account (a reinstall gets its player back).
-  syncShared(SHARED_KEYS, render).then(() => linkAccount(render));
+  // Then whether this player is banned: asked at once (outside AppsWarga linkAccount never
+  // settles), and again once the account's player id is known.
+  refreshBan();
+  syncShared(SHARED_KEYS, render).then(() => linkAccount(render)).then(() => refreshBan());
   requestAnimationFrame(() => notifyAppReady());
   // Prefetch the games once the hub has loaded and the phone has a quiet moment.
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));

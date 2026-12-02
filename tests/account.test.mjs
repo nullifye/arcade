@@ -6,7 +6,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryStorage, fakeBridge } from './helpers.mjs';
 
-const { ACCOUNT_KEY, linkAccount, saveAccountProfile, waitForAccount } = await import('../js/account.js');
+const { ACCOUNT_KEY, BAN_KEY, linkAccount, saveAccountProfile, waitForAccount, isBanned, markBanned, refreshBan } = await import('../js/account.js');
 const { PROFILE_KEY, readShared, writeShared } = await import('../js/shared-store.js');
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
@@ -27,9 +27,10 @@ function inApp(email) {
   return bridge;
 }
 
-/** Supabase's arked_link / arked_save_profile, in memory. */
+/** Supabase's arked_link / arked_save_profile / arked_status, in memory. */
 function fakeSupabase() {
   const accounts = new Map();
+  const banned = new Set(); // arked_banned_ids
   const calls = [];
   let down = false;
   const row = (a) => a && { login: a.login, player_id: a.player_id, nickname: a.nickname, user_type: a.user_type, campus: a.campus };
@@ -54,10 +55,12 @@ function fakeSupabase() {
       const a = accounts.get(login);
       if (a) Object.assign(a, { nickname: b.p_nickname, user_type: b.p_user_type, campus: b.p_campus });
       out = row(a) ?? null;
+    } else if (name === 'arked_status') {
+      out = { banned: banned.has(b.p_player_id) };
     }
     return { ok: true, status: 200, json: async () => out };
   };
-  return { accounts, calls, fetchImpl, setDown: (v) => { down = v; } };
+  return { accounts, banned, calls, fetchImpl, setDown: (v) => { down = v; } };
 }
 
 const ALI = { playerId: 'id-ali', nickname: 'Ali', userType: 'staf', campus: 'Shah Alam' };
@@ -179,4 +182,47 @@ test('waitForAccount gives up after its limit and goes on with what the phone ha
   const t = Date.now();
   assert.equal(await waitForAccount(null, 50, slow), null);
   assert.ok(Date.now() - t < 1000);
+});
+
+// ---------- bans (arked_banned_ids, any player) ----------
+
+test('a banned player id is found on load, inside AppsWarga or not, and kept on the phone', async () => {
+  const sb = fakeSupabase();
+  sb.banned.add('id-ali');
+  writeShared(PROFILE_KEY, ALI);
+  assert.equal(isBanned(), false);
+  assert.equal(await refreshBan(sb.fetchImpl), true);
+  assert.deepEqual(sb.calls.at(-1), ['arked_status', { p_player_id: 'id-ali' }]);
+  assert.deepEqual(readShared(BAN_KEY), { playerId: 'id-ali', banned: true });
+  assert.equal(isBanned(), true);
+  // Unbanned: the next check clears it.
+  sb.banned.delete('id-ali');
+  assert.equal(await refreshBan(sb.fetchImpl), false);
+  assert.equal(isBanned(), false);
+});
+
+test('a ban belongs to its player id: another profile on the phone is not banned', async () => {
+  const sb = fakeSupabase();
+  sb.banned.add('id-ali');
+  writeShared(PROFILE_KEY, ALI);
+  await refreshBan(sb.fetchImpl);
+  writeShared(PROFILE_KEY, { ...ALI, playerId: 'id-siti', nickname: 'Siti' });
+  assert.equal(isBanned(), false);
+});
+
+test('offline keeps the last answer; no profile asks nothing', async () => {
+  const sb = fakeSupabase();
+  assert.equal(await refreshBan(sb.fetchImpl), false);
+  assert.equal(sb.calls.length, 0);
+  sb.banned.add('id-ali');
+  writeShared(PROFILE_KEY, ALI);
+  await refreshBan(sb.fetchImpl);
+  sb.setDown(true);
+  assert.equal(await refreshBan(sb.fetchImpl), true);
+});
+
+test('a round refused as banned (42501) marks the current player at once', () => {
+  writeShared(PROFILE_KEY, ALI);
+  markBanned();
+  assert.equal(isBanned(), true);
 });
