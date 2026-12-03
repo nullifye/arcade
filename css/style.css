@@ -351,6 +351,10 @@ html.appswarga-fullscreen.aw-close-visible .screen {
   backdrop-filter: blur(3px);
 }
 
+/* A dialog that opens on its title (autofocus on the heading), so a long one opens at its top,
+   not scrolled down to its button. The title takes the focus but isn't a control. */
+.dialog h2[autofocus]:focus { outline: none; }
+
 .dialog h2 {
   margin: 0 0 4px;
   font-size: 1.35rem;
