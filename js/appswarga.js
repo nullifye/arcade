@@ -37,6 +37,13 @@ export function paletteFor(theme) {
     '--key-off': mix(p, '#ffffff', 0.72),
     '--track': mix(p, '#ffffff', 0.8),
     '--key-off-ink': mix(p, '#ffffff', 0.42),
+    // The on-screen keyboard (keyboard.js): the phone keyboard's greys with a touch of the
+    // theme, as a phone keyboard looks in a colour theme. The keys themselves stay white.
+    '--kb-bg': mix('#e6e9ed', p, 0.12),
+    '--kb-key-ink': mix('#1f1f1f', p, 0.2),
+    '--kb-key-down': mix('#bcc3cb', p, 0.2),
+    '--kb-key-off': mix('#f1f3f5', p, 0.07),
+    '--kb-key-off-ink': mix('#a7aeb7', p, 0.22),
   };
 }
 
