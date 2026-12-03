@@ -54,9 +54,9 @@ test('a filter or a search: one list, playable games first; nothing found is emp
   assert.equal(kata.sections.length, 1);
   assert.deepEqual(names(kata.sections[0].games), ['Teka Kata', 'Duga Kata', 'Bina Kata', 'Silang Kata']);
   const ai = listView(GAMES, CATEGORIES, { query: 'lawan ai' });
-  assert.deepEqual(names(ai.sections[0].games), ['Congkak', '9-Ball', 'Raja Ping Pong', 'Pemadam']);
+  assert.deepEqual(names(ai.sections[0].games), ['Congkak', '9-Ball', 'Raja Ping Pong', 'Pemadam', 'Karom']);
   const both = listView(GAMES, CATEGORIES, { filter: 'tradisional', query: 'lawan' });
-  assert.deepEqual(names(both.sections[0].games), ['Congkak', 'Pemadam']);
+  assert.deepEqual(names(both.sections[0].games), ['Congkak', 'Pemadam', 'Karom']);
   assert.deepEqual(listView(GAMES, CATEGORIES, { query: 'zzz' }), { sections: [], count: 0 });
 });
 

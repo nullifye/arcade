@@ -142,6 +142,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'karom',
+    name: 'Karom',
+    desc: 'Jentik striker dan masukkan buah anda ke lubang penjuru.',
+    url: 'https://nullifye.github.io/warga-games/karom/',
+    icon: 'icons/karom.svg',
+    category: 'tradisional',
+    tags: ['Lawan AI', '2 Pemain', 'Fizik'],
+    status: 'live',
+  },
+  {
     id: 'congak',
     name: 'Congak Matematik',
     desc: 'Kira di kepala dan jawab secepat mungkin di papan hitam.',

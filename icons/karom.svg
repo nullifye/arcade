@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <!-- Pale plywood for the playing surface. -->
+    <radialGradient id="ply" cx=".5" cy=".5" r=".72">
+      <stop offset="0" stop-color="#f7e5c4"/>
+      <stop offset=".7" stop-color="#eccf9e"/>
+      <stop offset="1" stop-color="#dcb985"/>
+    </radialGradient>
+    <!-- Teak for the frame, lit from the top left. -->
+    <linearGradient id="teak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8723c"/>
+      <stop offset=".55" stop-color="#9c5a2b"/>
+      <stop offset="1" stop-color="#6e3816"/>
+    </linearGradient>
+    <radialGradient id="hole" cx=".45" cy=".4" r=".6">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset=".75" stop-color="#140a04"/>
+      <stop offset="1" stop-color="#3a2210"/>
+    </radialGradient>
+  </defs>
+  <!-- The frame (rounded corners, as on a real board), and the plywood inside it. -->
+  <rect width="64" height="64" rx="11" fill="url(#teak)"/>
+  <rect x="1.2" y="1.2" width="61.6" height="61.6" rx="10" fill="none" stroke="#d99a62" stroke-opacity=".45" stroke-width=".8"/>
+  <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="1.4" fill="#4a240e"/>
+  <rect x="7" y="7" width="50" height="50" rx="1" fill="url(#ply)"/>
+  <!-- Each side's baseline: its two lines, ending in red circles. -->
+  <g stroke="#2a1d14" fill="none" stroke-linecap="round"><path d="M17.25 48.5L46.75 48.5" stroke-width="0.7"/><path d="M17.25 51.5L46.75 51.5" stroke-width="0.5"/><path d="M17.25 15.5L46.75 15.5" stroke-width="0.7"/><path d="M17.25 12.5L46.75 12.5" stroke-width="0.5"/><path d="M48.5 17.25L48.5 46.75" stroke-width="0.7"/><path d="M51.5 17.25L51.5 46.75" stroke-width="0.5"/><path d="M15.5 17.25L15.5 46.75" stroke-width="0.7"/><path d="M12.5 17.25L12.5 46.75" stroke-width="0.5"/></g>
+  <g fill="#c0281f" stroke="#2a1d14" stroke-width=".4"><circle cx="17.25" cy="50" r="1.5"/><circle cx="46.75" cy="50" r="1.5"/><circle cx="17.25" cy="14" r="1.5"/><circle cx="46.75" cy="14" r="1.5"/><circle cx="50" cy="17.25" r="1.5"/><circle cx="50" cy="46.75" r="1.5"/><circle cx="14" cy="17.25" r="1.5"/><circle cx="14" cy="46.75" r="1.5"/></g>
+  <!-- The foul arrows towards the pockets. -->
+  <g stroke="#2a1d14" stroke-width=".75" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24.79 24.79L13.01 13.01M14.71 13.43L13.01 13.01L13.43 14.71"/><path d="M25.15 22.91A1.7 1.7 0 0 1 22.91 25.15"/><path d="M39.21 24.79L50.99 13.01M50.57 14.71L50.99 13.01L49.29 13.43"/><path d="M41.09 25.15A1.7 1.7 0 0 1 38.85 22.91"/><path d="M24.79 39.21L13.01 50.99M13.43 49.29L13.01 50.99L14.71 50.57"/><path d="M22.91 38.85A1.7 1.7 0 0 1 25.15 41.09"/><path d="M39.21 39.21L50.99 50.99M49.29 50.57L50.99 50.99L50.57 49.29"/><path d="M38.85 41.09A1.7 1.7 0 0 1 41.09 38.85"/></g>
+  <!-- The four corner pockets. -->
+  <g fill="url(#hole)" stroke="#7a4a22" stroke-opacity=".55" stroke-width=".5"><circle cx="9" cy="9" r="2.7"/><circle cx="55" cy="9" r="2.7"/><circle cx="9" cy="55" r="2.7"/><circle cx="55" cy="55" r="2.7"/></g>
+  <!-- The centre circle and its design (under the men). -->
+  <g opacity=".75"><path d="M39.07 32L35.35 32.67L32 32L35.35 31.33Z" fill="#c0281f"/><path d="M38.53 34.7L34.84 33.9L32 32L35.35 32.67Z" fill="#2a1d14"/><path d="M37 37L33.9 34.84L32 32L34.84 33.9Z" fill="#c0281f"/><path d="M34.7 38.53L32.67 35.35L32 32L33.9 34.84Z" fill="#2a1d14"/><path d="M32 39.07L31.33 35.35L32 32L32.67 35.35Z" fill="#c0281f"/><path d="M29.3 38.53L30.1 34.84L32 32L31.33 35.35Z" fill="#2a1d14"/><path d="M27 37L29.16 33.9L32 32L30.1 34.84Z" fill="#c0281f"/><path d="M25.47 34.7L28.65 32.67L32 32L29.16 33.9Z" fill="#2a1d14"/><path d="M24.93 32L28.65 31.33L32 32L28.65 32.67Z" fill="#c0281f"/><path d="M25.47 29.3L29.16 30.1L32 32L28.65 31.33Z" fill="#2a1d14"/><path d="M27 27L30.1 29.16L32 32L29.16 30.1Z" fill="#c0281f"/><path d="M29.3 25.47L31.33 28.65L32 32L30.1 29.16Z" fill="#2a1d14"/><path d="M32 24.93L32.67 28.65L32 32L31.33 28.65Z" fill="#c0281f"/><path d="M34.7 25.47L33.9 29.16L32 32L32.67 28.65Z" fill="#2a1d14"/><path d="M37 27L34.84 30.1L32 32L33.9 29.16Z" fill="#c0281f"/><path d="M38.53 29.3L35.35 31.33L32 32L34.84 30.1Z" fill="#2a1d14"/></g>
+  <circle cx="32" cy="32" r="7.6" fill="none" stroke="#2a1d14" stroke-width=".95"/>
+  <circle cx="32" cy="32" r="8.3" fill="none" stroke="#2a1d14" stroke-width=".35"/>
+  <!-- The men round the Queen: White and Black, with a ring cut in each. -->
+  <g fill="#f6eedc" stroke="#a8875a" stroke-width=".45"><circle cx="32" cy="29.44" r="1.25"/><circle cx="34.22" cy="33.28" r="1.25"/><circle cx="29.78" cy="33.28" r="1.25"/><circle cx="32" cy="26.88" r="1.25"/><circle cx="34.22" cy="28.16" r="1.25"/><circle cx="36.43" cy="34.56" r="1.25"/><circle cx="34.22" cy="35.84" r="1.25"/><circle cx="27.57" cy="34.56" r="1.25"/><circle cx="27.57" cy="32" r="1.25"/></g>
+  <g fill="#2a2622" stroke="#6b625a" stroke-width=".45"><circle cx="34.22" cy="30.72" r="1.25"/><circle cx="32" cy="34.56" r="1.25"/><circle cx="29.78" cy="30.72" r="1.25"/><circle cx="36.43" cy="29.44" r="1.25"/><circle cx="36.43" cy="32" r="1.25"/><circle cx="32" cy="37.12" r="1.25"/><circle cx="29.78" cy="35.84" r="1.25"/><circle cx="27.57" cy="29.44" r="1.25"/><circle cx="29.78" cy="28.16" r="1.25"/></g>
+  <circle cx="32" cy="32" r="1.25" fill="#c8231c" stroke="#f3c94e" stroke-width=".8"/>
+  <!-- The striker on the bottom baseline. -->
+  <circle cx="38.5" cy="50" r="1.9" fill="#f5ecd7" stroke="#2f6fc0" stroke-width="1"/>
+  <circle cx="38.5" cy="50" r=".6" fill="#2f6fc0"/>
+</svg>

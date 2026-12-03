@@ -85,6 +85,12 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- (a point holds for 0.25 s) and then reset, after the osom; even a perfect 5–0 takes over
   -- 15 s, so 100 a second leaves room.
   ('pemadam',   'Pemadam',        1000,  100),
+  -- Karom: only rounds against the AI are recorded: 100 a White man in at the end (9 at most),
+  -- 150 for covering the Queen, and a win bonus of up to 900 (Susah): 1,950 at most. A shot is
+  -- aimed, then plays out until every piece stops (a few seconds); even a break that sinks
+  -- several men is 500 or so in about 4 s, and a whole win takes dozens of shots, so 200 a
+  -- second leaves room. A round left part-way with men in is recorded too (as a loss).
+  ('karom',     'Karom',          2000,  200),
   -- Congak Matematik: a right answer is the level's 10, 15 or 20, +50% within 2.5 s, times a
   -- combo of up to ×4 (Susah: 120 at most). Each sum shows for at least 0.9 s (written out, then
   -- the feedback), so a 60 s round has at most 66 sums (a Nyawa round stops at 60): 7,920 at
