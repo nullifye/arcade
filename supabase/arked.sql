@@ -82,11 +82,11 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- a win bonus of up to 900 (Susah), so 1,800 at most. Even a golden break (1,000) takes a few
   -- seconds to aim, pull and let the balls roll to a stop; 400 a second leaves room.
   ('9balls',    '9-Ball',         2000,  400),
-  -- Pemadam: only a win scores: the AI level's maximum (Pakar: 1,000) less a tenth for each
+  -- Pemadam: only a win scores: the AI level's maximum (Pakar: 1,500) less a tenth for each
   -- point the AI got. A win needs 5 flicks that land on top, each played out and judged
-  -- (a point holds for 0.25 s) and then reset, after the osom; even a perfect 5–0 takes over
-  -- 15 s, so 100 a second leaves room.
-  ('pemadam',   'Pemadam',        1000,  100),
+  -- (a point holds for 0.25 s) and then reset, after the osom; even a perfect 5–0 takes about
+  -- 14 s, so 150 a second leaves room.
+  ('pemadam',   'Pemadam',        1500,  150),
   -- Karom: only rounds against the AI are recorded: 100 a White man in at the end (9 at most),
   -- 150 for covering the Queen, and a win bonus of up to 900 (Susah): 1,950 at most. A shot is
   -- aimed, then plays out until every piece stops (a few seconds); even a break that sinks
