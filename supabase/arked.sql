@@ -56,8 +56,8 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- Ular: 15 points a food with walls on, a 20×20 board holds at most 397 foods.
   ('ular',      'Ular',           6000,   75),
   -- Duga Kata: a win scores 1,000 (one guess) down to 200 (six), plus up to 360 for speed; the
-  -- best round is a one-guess win in 1 second, 1,358 points.
-  ('duga-kata', 'Duga Kata',      2000, 1400),
+  -- best round is a one-guess win in 1 second, 1,358 points, so both limits are 1,400.
+  ('duga-kata', 'Duga Kata',      1400, 1400),
   -- 2048: points come only from merges. Strong play averages under 30 points a move (a greedy
   -- player stays under 15), so even 10 moves a second stays under 500 a second.
   ('2048',      '2048',         100000,  500),
