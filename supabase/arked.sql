@@ -38,14 +38,19 @@ create extension if not exists pgcrypto with schema extensions;
 create table if not exists public.arked_games (
   id                  text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name                text not null check (char_length(name) between 1 and 40),
-  max_points          int  not null default 100000 check (max_points between 1 and 100000),
+  max_points          int  not null default 100000 check (max_points between 1 and 1000000),
   max_points_per_sec  int  not null default 1000   check (max_points_per_sec >= 1)
 );
 
 -- Upgrade from the first version of this file, whose arked_games had only id and name.
 alter table public.arked_games
-  add column if not exists max_points int not null default 100000 check (max_points between 1 and 100000),
+  add column if not exists max_points int not null default 100000 check (max_points between 1 and 1000000),
   add column if not exists max_points_per_sec int not null default 1000 check (max_points_per_sec >= 1);
+
+-- A round's cap was once at most 100,000; 2048 and Susun Blok now allow more (up to 300,000),
+-- so the check is replaced on a table made by an older version of this file.
+alter table public.arked_games drop constraint if exists arked_games_max_points_check;
+alter table public.arked_games add constraint arked_games_max_points_check check (max_points between 1 and 1000000);
 
 insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- Teka Kata: a round is worth at most 130 points per hidden letter (50, plus up to 80 for
@@ -158,7 +163,7 @@ create table if not exists public.arked_plays (
   user_type   text        not null check (user_type in ('pelajar', 'staf', 'alumni', 'awam')),
   campus      text        not null check (char_length(campus) between 1 and 60),
   game        text        not null references public.arked_games (id),
-  points      int         not null check (points between 0 and 100000),
+  points      int         not null check (points between 0 and 1000000),
   seconds     int         not null check (seconds between 0 and 86400),
   -- A game's daily challenge round: one per player, game and day.
   daily       boolean     not null default false
@@ -171,6 +176,21 @@ alter table public.arked_plays
   add column if not exists user_type text check (user_type in ('pelajar', 'staf', 'alumni', 'awam')),
   add column if not exists campus    text check (char_length(campus) between 1 and 60),
   add column if not exists daily     boolean not null default false;
+
+-- Each game's own max_points bounds a round (arked_record); this only rules out the absurd. It
+-- was 100,000, below 2048's and Susun Blok's caps, so it is replaced on an older table.
+-- (Any older check on points goes too, whatever Postgres named it.)
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+           where conrelid = 'public.arked_plays'::regclass and contype = 'c'
+             and pg_get_constraintdef(oid) ~ '\mpoints\M.*100000\)' loop
+    execute format('alter table public.arked_plays drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.arked_plays drop constraint if exists arked_plays_points_check;
+alter table public.arked_plays add constraint arked_plays_points_check check (points between 0 and 1000000);
 
 -- Teka Kata's old cg_scores table is retired, so the ids its copied rounds kept are dropped.
 drop index if exists public.arked_plays_source;
