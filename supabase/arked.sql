@@ -65,9 +65,11 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- clears. Big clears need many placements to set up: a greedy player averages about 7 points
   -- a placement (tested under 20), so three placements a second stays well under 200.
   ('blok',      'Susun Blok',   100000,  200),
-  -- Memori: a perfect level 1 is 450 points (4 pairs × 100 + 50); a lucky clear in under 1.5 s
-  -- rounds to 1 second, so allow 500 a second.
-  ('memori',    'Memori',       100000,  500),
+  -- Memori: 100 a pair, −15 a miss, +5 a second left when a level is cleared; the time per level
+  -- shrinks to 20 s and the game ends after level 40, so every level perfect with all its time
+  -- left is 54,460 at most. A perfect level 1 is 560 (4 pairs and 32 s left); a lucky clear in
+  -- under 1.5 s rounds to 1 second, so allow 600 a second.
+  ('memori',    'Memori',        55000,  600),
   -- Kejar Lapan: a point a metre (60 m/s at most, boosting) plus items and checkpoints; a
   -- perfect boosted run stays under 240 a second. A long run is a few thousand points.
   ('kejar-lapan', 'Kejar Lapan',  100000, 300),
