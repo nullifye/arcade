@@ -59,8 +59,10 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- best round is a one-guess win in 1 second, 1,358 points, so both limits are 1,400.
   ('duga-kata', 'Duga Kata',      1400, 1400),
   -- 2048: points come only from merges. Strong play averages under 30 points a move (a greedy
-  -- player stays under 15), so even 10 moves a second stays under 500 a second.
-  ('2048',      '2048',         100000,  500),
+  -- player stays under 15), so even 10 moves a second stays under 500 a second. The 8192 tile
+  -- comes at about 97,000 points (2048 at ~20,000, 4096 at ~44,000), and a game ends at 10,000
+  -- moves, about 250,000 at most, so 300,000 never turns a real round away.
+  ('2048',      '2048',         300000,  500),
   -- Susun Blok: 1 a cell, 10 a line, +10 per extra line at once and up to +50 for a streak of
   -- clears. Big clears need many placements to set up: a greedy player averages about 7 points
   -- a placement (tested under 20), so three placements a second stays well under 200.
