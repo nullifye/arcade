@@ -91,11 +91,11 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- several men is 500 or so in about 4 s, and a whole win takes dozens of shots, so 200 a
   -- second leaves room. A round left part-way with men in is recorded too (as a loss).
   ('karom',     'Karom',          2000,  200),
-  -- Congak Matematik: a right answer is the level's 10, 15 or 20, +50% within 2.5 s, times a
-  -- combo of up to ×4 (Susah: 120 at most). Each sum shows for at least 0.9 s (written out, then
-  -- the feedback), so a 60 s round has at most 66 sums (a Nyawa round stops at 60): 7,920 at
-  -- most, and 120 / 0.9 s ≈ 133 a second.
-  ('congak',    'Congak Matematik', 8000, 150),
+  -- Congak Matematik: a right answer is the level's 5, 10 or 30, +50% within its 2, 3 or 7.5 s
+  -- (less after), times a combo of up to ×4 (Susah: 180 at most). Each sum shows for at least 0.9 s (written
+  -- out, then the feedback), so a 60 s round has at most 66 sums (a Nyawa round stops at 60):
+  -- 11,880 at most, and 180 / 0.9 s = 200 a second.
+  ('congak',    'Congak Matematik', 12000, 220),
   -- Letup-Letup: 5 a bird × a chain of at most ×5, +15 / +30 a special made, +50 to +100 a
   -- special combo, +3 a bird freed, × a move combo of at most ×3, +3 a second saved calling a row
   -- down early (only after a pop since the last row). A move that pops takes at least 0.45 s and
