@@ -148,7 +148,16 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- streak). Each open cell takes two taps (the cell, then the number); at 0.25 s a tap the
   -- fastest Pakar solve (54 open cells) takes about 27 s: 4,095, about 152 a second. Reaching 160
   -- needs every answer known and a tap every 0.237 s; a real 2-minute Pakar solve is about 33.
-  ('sudoku',    'Sudoku',          4125,  160)
+  ('sudoku',    'Sudoku',          4125,  160),
+  -- Teka Negara: one round per game (10 countries; Cabaran Harian at Biasa) or Survival run.
+  -- A country named is worth 400 + up to 600 for time left, × 1 / 0.6 / 0.3 by try,
+  -- × 0.35 / 1 / 1.5 by level, × up to 1.5 for a run (hints and the borders shown only lower
+  -- it): at most 2,250 (Sukar), 20,250 a game;
+  -- Survival over all 168 countries it asks, every one at once, 250,500: 300,000. Hints only
+  -- take points off. An answer counts only 1 s after its country shows (on the 25 s clock the
+  -- time bonus is then 576), and going on takes a tap, so even instant Sukar answers in a full
+  -- run stay under ~2,200 a second: 2,500.
+  ('teka-negara', 'Teka Negara', 300000, 2500)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,

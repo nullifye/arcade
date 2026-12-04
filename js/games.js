@@ -202,6 +202,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'teka-negara',
+    name: 'Teka Negara',
+    desc: 'Namakan negara yang bercahaya pada glob 3D sebelum masa tamat.',
+    url: 'https://nullifye.github.io/warga-games/teka-negara/',
+    icon: 'icons/teka-negara.svg',
+    category: 'minda',
+    tags: ['Harian', 'Geografi', 'Glob 3D', 'Bermasa'],
+    status: 'live',
+  },
+  {
     id: 'lif',
     name: 'Lif Fakulti',
     desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',
