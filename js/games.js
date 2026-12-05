@@ -222,6 +222,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'gerai',
+    name: 'Gerai Siswa',
+    desc: 'Waktu rehat! Siapkan pesanan nasi lemak di dulang dan layan pelanggan sebelum mereka beredar.',
+    url: 'https://nullifye.github.io/warga-games/gerai/',
+    icon: 'icons/gerai.svg',
+    category: 'arked',
+    tags: ['Harian', 'Bermasa', 'Kampus', 'Makanan'],
+    status: 'live',
+  },
+  {
     id: 'silang-kata',
     name: 'Silang Kata',
     desc: 'Isi petak silang kata dengan istilah kampus dan budaya.',

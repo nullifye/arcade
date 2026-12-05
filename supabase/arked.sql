@@ -157,7 +157,13 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- take points off. An answer counts only 1 s after its country shows (on the 25 s clock the
   -- time bonus is then 576), and going on takes a tap, so even instant Sukar answers in a full
   -- run stay under ~2,200 a second: 2,500.
-  ('teka-negara', 'Teka Negara', 300000, 2500)
+  ('teka-negara', 'Teka Negara', 300000, 2500),
+  -- Gerai Siswa: one round per game (10 levels of 30 s; Cabaran Harian is one of levels 4-8).
+  -- 10 points an item, up to × 2 served at once, plus 5 a second left when a level is done
+  -- early: every paying customer (scammers, from level 4, pay nothing) served at once with
+  -- the biggest order, every level, 19,560: 21,000.
+  -- A bot serving everyone the moment they arrive stays under 200 a second at every moment.
+  ('gerai',     'Gerai Siswa',     21000,  200)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
