@@ -37,7 +37,7 @@ test('filters: all, a category, or the games with a Cabaran Harian', () => {
 
 test('all games, no search: a section per category in order, then Akan Datang', () => {
   const { sections, count } = listView(GAMES, CATEGORIES);
-  assert.deepEqual(sections.map((s) => s.title), ['Asah Minda', 'Arked', 'Kata', 'Tradisional', 'Teka-teki', 'Sukan', 'Akan Datang']);
+  assert.deepEqual(sections.map((s) => s.title), ['Asah Minda', 'Arked', 'Kata', 'Tradisional', 'Teka-teki', 'Sukan', 'Simulasi', 'Akan Datang']);
   assert.equal(count, GAMES.length);
   // Every game exactly once; Akan Datang holds the ones not yet playable.
   assert.equal(sections.flatMap((s) => s.games).length, GAMES.length);
@@ -49,7 +49,7 @@ test('a filter or a search: one list, playable games first; nothing found is emp
   const puzzles = listView(GAMES, CATEGORIES, { filter: 'teka-teki' });
   assert.deepEqual(names(puzzles.sections[0].games), ['2048', 'Susun Blok', 'Letup-Letup', 'Sudoku']);
   const relaxed = listView(GAMES, CATEGORIES, { query: 'santai' });
-  assert.deepEqual(names(relaxed.sections[0].games), ['2048', 'Susun Blok']);
+  assert.deepEqual(names(relaxed.sections[0].games), ['2048', 'Susun Blok', 'Hikayat Warga']);
   const kata = listView(GAMES, CATEGORIES, { filter: 'kata' });
   assert.equal(kata.sections.length, 1);
   assert.deepEqual(names(kata.sections[0].games), ['Teka Kata', 'Duga Kata', 'Bina Kata', 'Silang Kata']);
@@ -62,7 +62,7 @@ test('a filter or a search: one list, playable games first; nothing found is emp
 
 test('chips: Semua, then the categories with playable games (and how many); no Cabaran Harian chip', () => {
   const list = chips(GAMES, CATEGORIES);
-  assert.deepEqual(list.map((c) => c.id), ['semua', 'minda', 'arked', 'kata', 'tradisional', 'teka-teki', 'sukan']);
+  assert.deepEqual(list.map((c) => c.id), ['semua', 'minda', 'arked', 'kata', 'tradisional', 'teka-teki', 'sukan', 'simulasi']);
   assert.equal(list[0].count, GAMES.filter((g) => g.status === 'live').length);
   // A category with no playable game yet has no chip.
   assert.ok(!chips([{ ...find('silang-kata') }], CATEGORIES).some((c) => c.id === 'kata'));

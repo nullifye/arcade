@@ -18,6 +18,7 @@ export const CATEGORIES = [
   { id: 'tradisional', name: 'Tradisional' }, // Malaysian traditional and school-era games
   { id: 'teka-teki', name: 'Teka-teki' }, // puzzles: numbers, blocks, matching
   { id: 'sukan', name: 'Sukan' }, // sports
+  { id: 'simulasi', name: 'Simulasi' }, // life and world sims, played at your own pace
 ];
 
 export const GAMES = [
@@ -229,6 +230,16 @@ export const GAMES = [
     icon: 'icons/gerai.svg',
     category: 'arked',
     tags: ['Harian', 'Bermasa', 'Kampus', 'Makanan'],
+    status: 'live',
+  },
+  {
+    id: 'simulasi-hidup',
+    name: 'Hikayat Warga',
+    desc: 'Jalani satu kehidupan tahun demi tahun, dan sambung legasi keluarga: lagi panjang legasi, lagi tinggi markah.',
+    url: 'https://nullifye.github.io/warga-games/simulasi-hidup/',
+    icon: 'icons/simulasi-hidup.svg',
+    category: 'simulasi',
+    tags: ['Santai', 'Kehidupan', 'Pilihan'],
     status: 'live',
   },
   {
