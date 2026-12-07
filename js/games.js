@@ -213,6 +213,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'huffaz-cilik',
+    name: 'Huffaz Cilik',
+    desc: "Ulang kaji hafazan Juz 'Amma bersama Ustaz atau Ustazah: ujian bertulis dan ujian lisan.",
+    url: 'https://nullifye.github.io/warga-games/huffaz-cilik/',
+    icon: 'icons/huffaz-cilik.svg',
+    category: 'minda',
+    tags: ['Harian', 'Al-Quran', 'Hafazan', 'Juz Amma'],
+    status: 'live',
+  },
+  {
     id: 'lif',
     name: 'Lif Fakulti',
     desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',
