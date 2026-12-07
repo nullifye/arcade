@@ -166,8 +166,9 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   ('gerai',     'Gerai Siswa',     21000,  200),
   -- Hikayat Warga (folder simulasi-hidup): one round per life, sent once when it ends. A life
   -- scores by capped parts (life.js, SCORE): age 1,200, education 900, career 2,000, estate
-  -- 3,000, family 1,100, a good name 1,000 and happiness 500, at most 9,700; each generation
-  -- that carries the family on multiplies it, up to × 3 from Generasi 9: 29,100: 30,000.
+  -- 3,000, family 1,100, a good name 1,000, happiness 500 and takdir (a future reached) 300, at
+  -- most 10,000; each generation that carries the family on multiplies it, up to × 3 from
+  -- Generasi 9: 30,000.
   -- Its seconds are the time spent playing that life (taps on the game, a gap over a minute
   -- left out). A year is a tap and a life of 80 years at its best takes many more (questions,
   -- choices): a whole life tapped through in 30 s is the fastest believable, 1,000 a second.
