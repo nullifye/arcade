@@ -116,6 +116,10 @@ all games.
   Kejar Lapan's Harian can be run all day, so its runs are ordinary rounds
   ([game contract](docs/game-contract.md), section 6).
 - At most one round per player and game every 10 seconds.
+- `p_round_id` (optional): a round sent again with the same id is recorded once.
+  `p_chain_id` (optional): rounds that belong together (a Hikayat Warga family) share the
+  points-per-second check, so an heir who dies at once still counts
+  ([game contract](docs/game-contract.md), section 5).
 - The name, category and campus on a player's board row are their AppsWarga account's
   (`arked_accounts`), so a profile change shows on every board at once. A player without an
   account shows the profile from their latest round in that board. The Kampus board counts each

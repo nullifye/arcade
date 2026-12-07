@@ -172,6 +172,9 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- Its seconds are the time spent playing that life (taps on the game, a gap over a minute
   -- left out). A year is a tap and a life of 80 years at its best takes many more (questions,
   -- choices): a whole life tapped through in 30 s is the fastest believable, 1,000 a second.
+  -- Each life is sent with its family as p_chain_id, so an heir who dies at the first tap is
+  -- checked against the family's play time, not that one second; and with p_round_id, so a
+  -- life is recorded once however often it is sent.
   ('simulasi-hidup', 'Hikayat Warga', 30000, 1000)
 on conflict (id) do update
   set name = excluded.name,
@@ -190,7 +193,13 @@ create table if not exists public.arked_plays (
   points      int         not null check (points between 0 and 1000000),
   seconds     int         not null check (seconds between 0 and 86400),
   -- A game's daily challenge round: one per player, game and day.
-  daily       boolean     not null default false
+  daily       boolean     not null default false,
+  -- The game's own id for the round: a round sent again (the page closed mid-send) is
+  -- recognised and not recorded twice.
+  round_id    uuid,
+  -- Rounds that belong together (Hikayat Warga: one family, a life a round): the points check
+  -- counts their play time together (arked_record).
+  chain_id    uuid
 );
 
 -- Upgrade from earlier versions of this file (no date, profile or daily flag on rounds).
@@ -199,7 +208,9 @@ alter table public.arked_plays
   add column if not exists nickname  text check (char_length(nickname) between 1 and 20),
   add column if not exists user_type text check (user_type in ('pelajar', 'staf', 'alumni', 'awam')),
   add column if not exists campus    text check (char_length(campus) between 1 and 60),
-  add column if not exists daily     boolean not null default false;
+  add column if not exists daily     boolean not null default false,
+  add column if not exists round_id  uuid,
+  add column if not exists chain_id  uuid;
 
 -- Each game's own max_points bounds a round (arked_record); this only rules out the absurd. It
 -- was 100,000, below 2048's and Susun Blok's caps, so it is replaced on an older table.
@@ -288,12 +299,19 @@ create index if not exists arked_plays_day
 -- One daily challenge round per player, game and day (also arked_record's duplicate check).
 create unique index if not exists arked_plays_daily_once
   on public.arked_plays (player_id, game, play_date) where daily;
+-- A round recorded once, whatever times it is sent (arked_record's p_round_id).
+create unique index if not exists arked_plays_round_once
+  on public.arked_plays (player_id, round_id) where round_id is not null;
+-- A chain's rounds so far (arked_record's p_chain_id).
+create index if not exists arked_plays_chain
+  on public.arked_plays (player_id, game, chain_id) where chain_id is not null;
 
 -- ---------------------------------------------------------------- functions
 
 drop function if exists public.arked_record(uuid, text, int, int);
 drop function if exists public.arked_record(uuid, text, int, int, text, text, text);
 drop function if exists public.arked_record(uuid, text, int, int, text, text, text, boolean, date);
+drop function if exists public.arked_record(uuid, text, int, int, text, text, text, boolean, date, uuid, uuid);
 drop function if exists public.arked_player_summary(uuid);
 drop function if exists public.arked_top(text, uuid, date, int);
 drop function if exists public.arked_campus_rank(text, int);
@@ -313,6 +331,11 @@ drop function if exists public.arked_status(uuid);
 --                (a second one fails with code 23505).
 --   p_play_date  the round's day (YYYY-MM-DD, Malaysia); null = today. Must be within a day
 --                of today, so a daily challenge started just before midnight still counts.
+--   p_round_id   the game's id for this round (optional): sent again, a round already recorded
+--                is taken as done (no error, no second row).
+--   p_chain_id   rounds that belong together (optional; Hikayat Warga's family): the points
+--                check counts the chain's points and seconds so far with this round's, so a
+--                short round late in a long chain (an heir who dies at once) still passes.
 create function public.arked_record(
   p_player_id  uuid,
   p_game       text,
@@ -322,7 +345,9 @@ create function public.arked_record(
   p_user_type  text,
   p_campus     text,
   p_daily      boolean default false,
-  p_play_date  date    default null
+  p_play_date  date    default null,
+  p_round_id   uuid    default null,
+  p_chain_id   uuid    default null
 )
 returns void
 language plpgsql
@@ -334,6 +359,8 @@ declare
   v_today date := (now() at time zone 'Asia/Kuala_Lumpur')::date;
   v_date  date := coalesce(p_play_date, (now() at time zone 'Asia/Kuala_Lumpur')::date);
   v_daily boolean := coalesce(p_daily, false);
+  v_chain_points bigint := 0;
+  v_chain_seconds bigint := 0;
 begin
   if p_player_id is null then
     raise exception 'Data permainan tidak sah' using errcode = '22023';
@@ -345,6 +372,12 @@ begin
   if not found then
     raise exception 'Permainan tidak dikenali' using errcode = '22023';
   end if;
+  -- A round sent again (the page closed mid-send, then a retry): already recorded, so done.
+  if p_round_id is not null and exists (
+    select 1 from public.arked_plays p where p.player_id = p_player_id and p.round_id = p_round_id
+  ) then
+    return;
+  end if;
   if char_length(btrim(coalesce(p_nickname, ''))) not between 1 and 20
      or p_user_type is null or p_user_type not in ('pelajar', 'staf', 'alumni', 'awam')
      or char_length(btrim(coalesce(p_campus, ''))) not between 1 and 60 then
@@ -353,10 +386,16 @@ begin
   if v_date not between v_today - 1 and v_today + 1 then
     raise exception 'Tarikh permainan tidak sah' using errcode = '22023';
   end if;
+  -- A chain's rounds so far: its points and its play time count with this round's.
+  if p_chain_id is not null then
+    select coalesce(sum(p.points), 0), coalesce(sum(p.seconds), 0) into v_chain_points, v_chain_seconds
+    from public.arked_plays p
+    where p.player_id = p_player_id and p.game = p_game and p.chain_id = p_chain_id;
+  end if;
   if p_points is null or p_seconds is null
      or p_points not between 0 and v_game.max_points
      or p_seconds not between 1 and 86400
-     or p_points > p_seconds::bigint * v_game.max_points_per_sec then
+     or v_chain_points + p_points > (v_chain_seconds + p_seconds) * v_game.max_points_per_sec then
     raise exception 'Markah tidak munasabah' using errcode = '22023';
   end if;
   -- Before the rate limit, so a retried daily round gets "already recorded", not "too often".
@@ -375,9 +414,12 @@ begin
     raise exception 'Terlalu kerap. Cuba sebentar lagi.' using errcode = '54000';
   end if;
   insert into public.arked_plays
-    (play_date, player_id, nickname, user_type, campus, game, points, seconds, daily)
+    (play_date, player_id, nickname, user_type, campus, game, points, seconds, daily, round_id, chain_id)
   values
-    (v_date, p_player_id, btrim(p_nickname), p_user_type, btrim(p_campus), p_game, p_points, p_seconds, v_daily);
+    (v_date, p_player_id, btrim(p_nickname), p_user_type, btrim(p_campus), p_game, p_points, p_seconds, v_daily,
+     p_round_id, p_chain_id)
+  -- The same round sent twice at once: the second is the first.
+  on conflict (player_id, round_id) where round_id is not null do nothing;
 end;
 $$;
 
@@ -724,13 +766,13 @@ $$;
 -- ---------------------------------------------------------------- access
 
 revoke all on function public.arked_player_totals(text, date) from public, anon, authenticated;
-revoke all on function public.arked_record(uuid, text, int, int, text, text, text, boolean, date) from public;
+revoke all on function public.arked_record(uuid, text, int, int, text, text, text, boolean, date, uuid, uuid) from public;
 revoke all on function public.arked_player_summary(uuid) from public;
 revoke all on function public.arked_top(text, uuid, date, int) from public;
 revoke all on function public.arked_campus_rank(text, int) from public;
 revoke all on function public.arked_status(uuid) from public;
 revoke all on function public.arked_mask(text) from public, anon, authenticated;
-grant execute on function public.arked_record(uuid, text, int, int, text, text, text, boolean, date) to anon, authenticated;
+grant execute on function public.arked_record(uuid, text, int, int, text, text, text, boolean, date, uuid, uuid) to anon, authenticated;
 grant execute on function public.arked_player_summary(uuid) to anon, authenticated;
 grant execute on function public.arked_top(text, uuid, date, int) to anon, authenticated;
 grant execute on function public.arked_campus_rank(text, int) to anon, authenticated;

@@ -115,14 +115,24 @@ project's publishable key), so any host can send them.
 
 ```
 arked_record(p_player_id, p_game, p_points, p_seconds, p_nickname, p_user_type, p_campus,
-             p_daily = false, p_play_date = null)
+             p_daily = false, p_play_date = null, p_round_id = null, p_chain_id = null)
 ```
+
+The last two are optional:
+
+- `p_round_id` (uuid): the game's own id for the round. A round sent again with the same id
+  (the page closed mid-send, then a retry) is taken as already recorded: no error, no second
+  row. A game that queues unsent rounds should send one.
+- `p_chain_id` (uuid): rounds that belong together, such as one family in Hikayat Warga (a life
+  a round). The points-per-second check then counts the chain's points and seconds so far with
+  this round's, so a short round late in a long chain still passes. Send the rounds of a chain
+  in order.
 
 with the player's current profile. The database checks every round and rejects:
 
 | Error code | When |
 |---|---|
-| `22023` | unknown game; bad profile; `p_play_date` more than a day from today (Malaysia); points over `max_points`, or over `p_seconds × max_points_per_sec`; `p_seconds` not 1–86400 |
+| `22023` | unknown game; bad profile; `p_play_date` more than a day from today (Malaysia); points over `max_points`, or over `p_seconds × max_points_per_sec` (with `p_chain_id`: the chain's points over its seconds × `max_points_per_sec`); `p_seconds` not 1–86400 |
 | `23505` | a second daily-challenge round (`p_daily = true`) for the same player, game and day |
 | `54000` | another round from the same player and game within 10 seconds |
 | `42501` | the player id is banned (`arked_banned_ids`, set by an admin) |
