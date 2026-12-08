@@ -32,7 +32,7 @@ test('filters: all, a category, or the games with a Cabaran Harian', () => {
   assert.ok(inFilter(find('ular'), 'arked'));
   assert.ok(!inFilter(find('ular'), 'kata'));
   assert.deepEqual(names(GAMES.filter((g) => g.status === 'live' && inFilter(g, 'harian'))).sort(),
-    ['Bina Kata', 'Congak Matematik', 'Duga Kata', 'Gerai Siswa', 'Huffaz Cilik', 'Jalan Pulang', 'Kejar Lapan', 'Letup-Letup', 'Lif Fakulti', 'Raja Ping Pong', 'Sudoku', 'Teka Kata', 'Teka Negara', 'Uji Minda']);
+    ['Bina Kata', 'Congak Matematik', 'Duga Kata', 'Gerai Siswa', 'Guru Vokal', 'Huffaz Cilik', 'Jalan Pulang', 'Kejar Lapan', 'Letup-Letup', 'Lif Fakulti', 'Raja Ping Pong', 'Sudoku', 'Teka Kata', 'Teka Negara', 'Uji Minda']);
 });
 
 test('all games, no search: a section per category in order, then Akan Datang', () => {

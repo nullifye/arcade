@@ -183,7 +183,14 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- the first answer, so 1,609 a round: 1,650. The game holds no answer back; a person needs at
   -- least 1 s a question (read, tap, Seterusnya), so 195 in 1 s is 195 a second: 200 (rules.js
   -- MAX_POINTS, MAX_PER_SEC, FASTEST_S, BOARD_LIMITS).
-  ('huffaz-cilik', 'Huffaz Cilik', 1650, 200)
+  ('huffaz-cilik', 'Huffaz Cilik', 1650, 200),
+  -- Guru Vokal: one round per run of a level (or the day's Cabaran Harian), sent when it ends or
+  -- is left with points. 5 a gate, 10 a note, at the finish 3 a second of the course and 50 a
+  -- heart kept, all x the level's worth (x1 at level 1 up to x1.5 at level 15; a corridor's
+  -- later gates pay nothing): at most 1,524 (level 15): 1,600. The course moves at its own pace,
+  -- so points can't come faster than it allows: at most about 27 a second at any moment
+  -- (rules.js MAX_POINTS, tested): 30.
+  ('guru-vokal', 'Guru Vokal', 1600, 30)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
