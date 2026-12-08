@@ -357,19 +357,16 @@ function gameRow(g) {
   icon.height = 48;
   icon.loading = 'lazy';
   const body = h('div', 'game-body');
+  body.append(h('h3', null, g.name), h('p', 'game-desc', g.desc));
+  const tags = h('div', 'game-tags');
   const badge = popular.get(g.id);
   if (badge) {
-    // One of the most played games: its rank (#1–#3) or Popular, beside the name.
-    const title = h('div', 'game-title');
+    // One of the most played games: its rank (#1–#3) or Popular, first on the labels line.
     const tag = h('span', `tag ${badge.rank <= 3 ? `tag-rank rank-${badge.rank}` : 'tag-popular'}`, badge.label);
     tag.title = badge.rank <= 3 ? `Kedudukan ${badge.rank} paling ramai pemain (30 hari)` : 'Antara paling ramai pemain (30 hari)';
     tag.setAttribute('aria-label', tag.title);
-    title.append(h('h3', null, g.name), tag);
-    body.append(title, h('p', 'game-desc', g.desc));
-  } else {
-    body.append(h('h3', null, g.name), h('p', 'game-desc', g.desc));
+    tags.append(tag);
   }
-  const tags = h('div', 'game-tags');
   // Nearly every game has a Cabaran Harian, so its label isn't shown (it still finds them in a search).
   for (const t of g.tags.filter((t) => t !== DAILY_TAG)) tags.append(h('span', 'tag', t));
   if (tags.childElementCount) body.append(tags);
