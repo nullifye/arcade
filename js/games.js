@@ -223,6 +223,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'guru-vokal',
+    name: 'Guru Vokal',
+    desc: 'Terbangkan burung dengan suara anda: nyanyi tinggi, burung naik; nyanyi rendah, burung turun.',
+    url: 'https://nullifye.github.io/warga-games/guru-vokal/',
+    icon: 'icons/guru-vokal.svg',
+    category: 'arked',
+    tags: ['Harian', 'Suara', 'Muzik', 'Mikrofon'],
+    status: 'live',
+  },
+  {
     id: 'lif',
     name: 'Lif Fakulti',
     desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',
