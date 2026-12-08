@@ -1,30 +1,220 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Huffaz Cilik: an open Mushaf on a carved rehal, on a prayer rug, in a beam of light from a
+       gold Rub el Hizb. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2f8a6c"/>
-      <stop offset="1" stop-color="#1b5e4a"/>
+    <clipPath id="tile"><rect width="96" height="96" rx="22"/></clipPath>
+    <radialGradient id="bg" cx=".5" cy=".12" r=".95">
+      <stop offset="0" stop-color="#5cc79c"/>
+      <stop offset=".45" stop-color="#23785c"/>
+      <stop offset="1" stop-color="#0c3a2d"/>
+    </radialGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff4cf" stop-opacity=".95"/>
+      <stop offset=".4" stop-color="#ffd27a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3d0" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#fff3d0" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f6c54f"/>
-      <stop offset="1" stop-color="#e9a91f"/>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#145240"/>
+      <stop offset="1" stop-color="#082a20"/>
     </linearGradient>
+    <linearGradient id="rug" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c2a1a"/>
+      <stop offset="1" stop-color="#4c140c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset=".35" stop-color="#f6c94a"/>
+      <stop offset=".7" stop-color="#d48f26"/>
+      <stop offset="1" stop-color="#a4641a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a65a2a"/>
+      <stop offset=".55" stop-color="#7a3a18"/>
+      <stop offset="1" stop-color="#3e1a08"/>
+    </linearGradient>
+    <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1a08"/>
+      <stop offset="1" stop-color="#5a2a10"/>
+    </linearGradient>
+    <pattern id="carve" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="2.6" height="2.6" fill="#2a1206"/>
+      <path d="M0 0H2.6M0 0V2.6" stroke="#e0a466" stroke-width=".75"/>
+    </pattern>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2=".2">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset=".75" stop-color="#f5ead0"/>
+      <stop offset="1" stop-color="#cdb784"/>
+    </linearGradient>
+    <linearGradient id="edges" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4e8c8"/>
+      <stop offset="1" stop-color="#b9a170"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8e2a24"/>
+      <stop offset="1" stop-color="#4a0f0c"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".8"/></filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".6"/>
+    </filter>
+    <!-- Real surfaces: wood grain, paper, leather and a woven rug (noise, multiplied in), gold
+         that catches the light (lit from its own bumps), and the shade of the gutter. -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".06 1.1" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .22  0 0 0 0 .1  0 0 0 0 .03  .9 0 0 0 -.25" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  .35 0 0 0 -.12" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
+    </filter>
+    <filter id="leather" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .12  0 0 0 0 .02  0 0 0 0 .02  .7 0 0 0 -.2" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
+    </filter>
+    <filter id="weave" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency="1.4 .9" numOctaves="2" seed="5" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .25  0 0 0 0 .05  0 0 0 0 .02  .8 0 0 0 -.1" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="g2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge>
+    </filter>
+    <filter id="metal" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".7" result="b"/>
+      <feSpecularLighting in="b" surfaceScale="2.6" specularConstant="1.2" specularExponent="18" lighting-color="#fff4cc" result="s">
+        <feDistantLight azimuth="240" elevation="48"/>
+      </feSpecularLighting>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+      <feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="lit"/>
+      <feDropShadow dx="0" dy=".8" stdDeviation=".6" flood-color="#3b2203" flood-opacity=".7"/>
+    </filter>
+    <linearGradient id="gutter" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a4020" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#5a4020" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#5a4020" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#3a240e" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a6038" stop-opacity=".18"/>
+      <stop offset=".12" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".72">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#021510" stop-opacity=".55"/>
+    </radialGradient>
+    <radialGradient id="beamLight" cx=".5" cy="0" r=".9">
+      <stop offset="0" stop-color="#fff6d6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#fff6d6" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
-  <!-- An eight-pointed star behind, in gold. -->
-  <g fill="url(#glow)" opacity=".35">
-    <rect x="30" y="12" width="36" height="36" rx="3"/>
-    <rect x="30" y="12" width="36" height="36" rx="3" transform="rotate(45 48 30)"/>
+
+  <g clip-path="url(#tile)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <!-- Lights out of focus, and the beam from above. -->
+    <g fill="#ffd98a" filter="url(#blur)"><circle cx="12" cy="14" r="2.4" opacity="0.8"/><circle cx="22" cy="7" r="1.6" opacity="0.7"/><circle cx="30" cy="17" r="1.9" opacity="0.75"/><circle cx="37" cy="6" r="1.3" opacity="0.55"/><circle cx="63" cy="7" r="1.4" opacity="0.6"/><circle cx="70" cy="16" r="2" opacity="0.8"/><circle cx="79" cy="8" r="1.6" opacity="0.7"/><circle cx="86" cy="20" r="2.3" opacity="0.8"/><circle cx="8" cy="28" r="1.7" opacity="0.6"/><circle cx="18" cy="30" r="1.3" opacity="0.5"/><circle cx="78" cy="29" r="1.5" opacity="0.55"/><circle cx="90" cy="33" r="1.2" opacity="0.45"/><circle cx="58" cy="20" r="1.1" opacity="0.5"/><circle cx="5" cy="8" r="1.2" opacity="0.4"/></g>
+    <g fill="url(#ray)">
+      <path d="M45 10L24 74h9Z"/>
+      <path d="M47 10L40 76h8Z" opacity=".8"/>
+      <path d="M49 10L52 76h9Z" opacity=".9"/>
+      <path d="M51 10L66 74h8Z" opacity=".7"/>
+    </g>
+    <circle cx="48" cy="11" r="17" fill="url(#glow)"/>
+
+    <!-- The floor and the prayer rug, seen in depth. -->
+    <rect y="70" width="96" height="26" fill="url(#floor)"/>
+    <path d="M0 76H96M0 83H96" stroke="#2a7a5e" stroke-width=".4" opacity=".6"/>
+    <path d="M15 72.5H81L97 91.5H-1Z" fill="#c98b3a" filter="url(#weave)"/>
+    <path d="M18.5 74H77.5L91 90H5Z" fill="url(#rug)" filter="url(#weave)"/>
+    <path d="M18.5 74H77.5L91 90H5Z" fill="none" stroke="#e0b05a" stroke-width=".5" stroke-dasharray="1 .8"/>
+    <ellipse cx="48" cy="82.4" rx="17" ry="4.4" fill="#93351f" stroke="#e0b05a" stroke-width=".5"/>
+    <ellipse cx="48" cy="82.4" rx="9" ry="2.2" fill="none" stroke="#e0b05a" stroke-width=".4"/>
+    <g stroke="#ecd2a0" stroke-width=".6" stroke-linecap="round"><path d="M2 91.2l-.4 3.4"/><path d="M4 91.2l-.4 3.4"/><path d="M6 91.2l-.4 3.4"/><path d="M8 91.2l-.4 3.4"/><path d="M10 91.2l-.4 3.4"/><path d="M12 91.2l-.4 3.4"/><path d="M14 91.2l-.4 3.4"/><path d="M16 91.2l-.4 3.4"/><path d="M18 91.2l-.4 3.4"/><path d="M20 91.2l-.4 3.4"/><path d="M22 91.2l-.4 3.4"/><path d="M24 91.2l-.4 3.4"/><path d="M26 91.2l-.4 3.4"/><path d="M28 91.2l-.4 3.4"/><path d="M30 91.2l-.4 3.4"/><path d="M32 91.2l-.4 3.4"/><path d="M34 91.2l-.4 3.4"/><path d="M36 91.2l-.4 3.4"/><path d="M38 91.2l-.4 3.4"/><path d="M40 91.2l-.4 3.4"/><path d="M42 91.2l-.4 3.4"/><path d="M44 91.2l-.4 3.4"/><path d="M46 91.2l-.4 3.4"/><path d="M48 91.2l-.4 3.4"/><path d="M50 91.2l-.4 3.4"/><path d="M52 91.2l-.4 3.4"/><path d="M54 91.2l-.4 3.4"/><path d="M56 91.2l-.4 3.4"/><path d="M58 91.2l-.4 3.4"/><path d="M60 91.2l-.4 3.4"/><path d="M62 91.2l-.4 3.4"/><path d="M64 91.2l-.4 3.4"/><path d="M66 91.2l-.4 3.4"/><path d="M68 91.2l-.4 3.4"/><path d="M70 91.2l-.4 3.4"/><path d="M72 91.2l-.4 3.4"/><path d="M74 91.2l-.4 3.4"/><path d="M76 91.2l-.4 3.4"/><path d="M78 91.2l-.4 3.4"/><path d="M80 91.2l-.4 3.4"/><path d="M82 91.2l-.4 3.4"/><path d="M84 91.2l-.4 3.4"/><path d="M86 91.2l-.4 3.4"/><path d="M88 91.2l-.4 3.4"/><path d="M90 91.2l-.4 3.4"/><path d="M92 91.2l-.4 3.4"/><path d="M94 91.2l-.4 3.4"/></g>
+    <ellipse cx="48" cy="83" rx="30" ry="3.2" fill="#000" opacity=".45" filter="url(#soft)"/>
+
+    <path d="M14 83.4l14 2.6M82 83.4l-14 2.6" stroke="#000" stroke-width="2.2" opacity=".55" filter="url(#soft)"/>
+    <!-- The rehal's legs: two carved boards crossing under the spine. -->
+    <g filter="url(#lift)">
+      <path d="M43 59L51 62.5L27.5 84.5L15.5 82Z" fill="url(#wood)" stroke="#2a1206" stroke-width=".5" filter="url(#grain)"/>
+      <path d="M42.4 62.6L47 64.6L28 80.8L21.4 79.4Z" fill="url(#carve)"/>
+      <path d="M53 59L45 62.5L68.5 84.5L80.5 82Z" fill="url(#wood)" stroke="#2a1206" stroke-width=".5" filter="url(#grain)"/>
+      <path d="M53.6 62.6L49 64.6L68 80.8L74.6 79.4Z" fill="url(#carve)"/>
+      <path d="M53 59L80.5 82" stroke="#e8a868" stroke-width=".5" opacity=".7"/>
+      <path d="M43 59L51 62.5 45 67.6 39.5 64.4ZM53 59L45 62.5 51 67.6 56.5 64.4Z" fill="#000" opacity=".35"/>
+      <path d="M15.5 82l12 2.5v1.4l-12-2.4ZM80.5 82l-12 2.5v1.4l12-2.4Z" fill="#2a1206"/>
+    </g>
+
+    <!-- The rehal's upper boards, under the Mushaf: their carved ends show past its sides. -->
+    <path d="M13.5 22.5L3.6 49.8 7.6 51.2 17 23Z" fill="url(#wood)" stroke="#2a1206" stroke-width=".5" filter="url(#grain)"/>
+    <path d="M14.6 25L6.2 48.4 7.8 49 15.8 25.3Z" fill="url(#carve)"/>
+    <path d="M82.5 22.5L92.4 49.8 88.4 51.2 79 23Z" fill="url(#wood)" stroke="#2a1206" stroke-width=".5" filter="url(#grain)"/>
+    <path d="M81.4 25L89.8 48.4 88.2 49 80.2 25.3Z" fill="url(#carve)"/>
+    <path d="M7.6 51.2C26 52.4 40 55.6 48 63.4 56 55.6 70 52.4 88.4 51.2L88 53C70 54.4 56 57.6 48 65.2 40 57.6 26 54.4 8 53Z" fill="url(#woodDark)" filter="url(#grain)"/>
+
+    <path d="M8 52C26 53.4 40 56.6 48 64.4 56 56.6 70 53.4 88 52" fill="none" stroke="#000" stroke-width="2.4" opacity=".45" filter="url(#soft)"/>
+    <!-- The Mushaf, open, its halves rising from the spine. -->
+    <g filter="url(#lift)">
+      <g>
+      <!-- The page block's edges: along the bottom, and up the outer side. -->
+      <path d="M11.50 46.00C26 47 40 50 48.00 57.00V60.6C40 53.6 26 50.6 11.5 49.6Z" fill="url(#edges)"/>
+      <path d="M20.00 25.50L11.50 46.00V49.6L8.6 48.8 17.3 24.9Z" fill="url(#edges)"/>
+      <!-- The cover: deep red leather, its edge tooled in gold. -->
+      <path d="M17.3 24.9L8.6 48.8 11.5 49.6C26 50.6 40 53.6 48 60.6V62.4C40 55.4 26 52.4 10.6 51.4L6.4 50.4 15.4 24.4Z" fill="url(#cover)" filter="url(#leather)"/>
+      <path d="M15.4 24.4L6.4 50.4" stroke="#e7b552" stroke-width=".7" stroke-dasharray=".9 .9"/>
+      <!-- The page, lit from above, shaded into the gutter. -->
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00L48.00 57.00C40 50 26 47 11.50 46.00Z" fill="url(#page)" filter="url(#paper)"/>
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00L48.00 57.00C40 50 26 47 11.50 46.00Z" fill="url(#curl)"/>
+      <path d="M21.26 26.89L24.57 26.91L27.86 27.09L31.10 27.42L34.28 27.92L37.38 28.60L40.38 29.46L43.27 30.51L46.04 31.76L45.97 53.62L42.93 51.74L39.56 50.12L35.90 48.72L31.99 47.55L27.87 46.58L23.58 45.80L19.16 45.19L14.64 44.75Z" fill="none" stroke="#c48d2e" stroke-width="1"/>
+      <path d="M21.90 27.71L25.02 27.79L28.12 28.00L31.18 28.34L34.17 28.83L37.09 29.48L39.93 30.28L42.66 31.25L45.27 32.40L45.16 52.06L42.27 50.40L39.11 48.95L35.71 47.70L32.10 46.64L28.31 45.75L24.38 45.02L20.33 44.45L16.20 44.02Z" fill="none" stroke="#2c6f62" stroke-width=".35"/>
+      <g fill="none" stroke="#3b2a1e" stroke-width=".55" stroke-linecap="round" stroke-dasharray="1.9 .45 .7 .45 2.8 .45 1.2 .45" opacity=".85"><path d="M22.54 29.63L25.49 29.77L28.41 30.04L31.28 30.41L34.09 30.92L36.82 31.55L39.48 32.32L42.03 33.23L44.48 34.28"/><path d="M21.93 31.52L24.98 31.71L28.00 32.01L30.96 32.43L33.85 32.98L36.66 33.65L39.38 34.47L41.98 35.43L44.46 36.54"/><path d="M21.32 33.42L24.48 33.65L27.59 33.98L30.64 34.44L33.62 35.03L36.50 35.75L39.27 36.62L41.93 37.62L44.44 38.79"/><path d="M20.71 35.32L23.97 35.58L27.18 35.96L30.32 36.46L33.38 37.09L36.34 37.85L39.17 38.76L41.87 39.82L44.42 41.04"/><path d="M20.10 37.22L23.47 37.52L26.77 37.93L30.01 38.47L33.15 39.14L36.17 39.95L39.07 40.91L41.82 42.02L44.40 43.29"/><path d="M19.49 39.12L22.96 39.45L26.37 39.91L29.69 40.49L32.91 41.20L36.01 42.05L38.97 43.06L41.76 44.22L44.38 45.54"/><path d="M18.88 41.01L22.45 41.39L25.96 41.88L29.37 42.50L32.68 43.26L35.85 44.16L38.87 45.20L41.71 46.41L44.36 47.79"/><path d="M18.27 42.91L21.95 43.32L25.55 43.86L29.06 44.52L32.44 45.31L35.69 46.26L38.76 47.35L41.66 48.61L44.34 50.04"/></g>
+      <g fill="#d9a63c"><circle cx="32.16" cy="34.73" r=".7"/><circle cx="39.67" cy="43.33" r=".7"/></g>
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00L48.00 57.00C40 50 26 47 11.50 46.00Z" fill="url(#gutter)"/>
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00" fill="none" stroke="#fff" stroke-width=".6" opacity=".9"/>
+      </g>
+      <g transform="matrix(-1 0 0 1 96 0)">
+      <!-- The page block's edges: along the bottom, and up the outer side. -->
+      <path d="M11.50 46.00C26 47 40 50 48.00 57.00V60.6C40 53.6 26 50.6 11.5 49.6Z" fill="url(#edges)"/>
+      <path d="M20.00 25.50L11.50 46.00V49.6L8.6 48.8 17.3 24.9Z" fill="url(#edges)"/>
+      <!-- The cover: deep red leather, its edge tooled in gold. -->
+      <path d="M17.3 24.9L8.6 48.8 11.5 49.6C26 50.6 40 53.6 48 60.6V62.4C40 55.4 26 52.4 10.6 51.4L6.4 50.4 15.4 24.4Z" fill="url(#cover)" filter="url(#leather)"/>
+      <path d="M15.4 24.4L6.4 50.4" stroke="#e7b552" stroke-width=".7" stroke-dasharray=".9 .9"/>
+      <!-- The page, lit from above, shaded into the gutter. -->
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00L48.00 57.00C40 50 26 47 11.50 46.00Z" fill="url(#page)" filter="url(#paper)"/>
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00L48.00 57.00C40 50 26 47 11.50 46.00Z" fill="url(#curl)"/>
+      <path d="M21.26 26.89L24.57 26.91L27.86 27.09L31.10 27.42L34.28 27.92L37.38 28.60L40.38 29.46L43.27 30.51L46.04 31.76L45.97 53.62L42.93 51.74L39.56 50.12L35.90 48.72L31.99 47.55L27.87 46.58L23.58 45.80L19.16 45.19L14.64 44.75Z" fill="none" stroke="#c48d2e" stroke-width="1"/>
+      <path d="M21.90 27.71L25.02 27.79L28.12 28.00L31.18 28.34L34.17 28.83L37.09 29.48L39.93 30.28L42.66 31.25L45.27 32.40L45.16 52.06L42.27 50.40L39.11 48.95L35.71 47.70L32.10 46.64L28.31 45.75L24.38 45.02L20.33 44.45L16.20 44.02Z" fill="none" stroke="#2c6f62" stroke-width=".35"/>
+      <g fill="none" stroke="#3b2a1e" stroke-width=".55" stroke-linecap="round" stroke-dasharray="1.9 .45 .7 .45 2.8 .45 1.2 .45" opacity=".85"><path d="M22.54 29.63L25.49 29.77L28.41 30.04L31.28 30.41L34.09 30.92L36.82 31.55L39.48 32.32L42.03 33.23L44.48 34.28"/><path d="M21.93 31.52L24.98 31.71L28.00 32.01L30.96 32.43L33.85 32.98L36.66 33.65L39.38 34.47L41.98 35.43L44.46 36.54"/><path d="M21.32 33.42L24.48 33.65L27.59 33.98L30.64 34.44L33.62 35.03L36.50 35.75L39.27 36.62L41.93 37.62L44.44 38.79"/><path d="M20.71 35.32L23.97 35.58L27.18 35.96L30.32 36.46L33.38 37.09L36.34 37.85L39.17 38.76L41.87 39.82L44.42 41.04"/><path d="M20.10 37.22L23.47 37.52L26.77 37.93L30.01 38.47L33.15 39.14L36.17 39.95L39.07 40.91L41.82 42.02L44.40 43.29"/><path d="M19.49 39.12L22.96 39.45L26.37 39.91L29.69 40.49L32.91 41.20L36.01 42.05L38.97 43.06L41.76 44.22L44.38 45.54"/><path d="M18.88 41.01L22.45 41.39L25.96 41.88L29.37 42.50L32.68 43.26L35.85 44.16L38.87 45.20L41.71 46.41L44.36 47.79"/><path d="M18.27 42.91L21.95 43.32L25.55 43.86L29.06 44.52L32.44 45.31L35.69 46.26L38.76 47.35L41.66 48.61L44.34 50.04"/></g>
+      <g fill="#d9a63c"><circle cx="32.16" cy="34.73" r=".7"/><circle cx="39.67" cy="43.33" r=".7"/></g>
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00L48.00 57.00C40 50 26 47 11.50 46.00Z" fill="url(#gutter)"/>
+      <path d="M20.00 25.50C30 25 40 26.5 48.00 31.00" fill="none" stroke="#fff" stroke-width=".6" opacity=".9"/>
+      </g>
+      <path d="M48 31V57" stroke="#8a6d3a" stroke-width=".9"/>
+      <path d="M48 31V57" stroke="#000" stroke-width="2.4" opacity=".08"/>
+    </g>
+
+    <!-- The ribbon and its tassel, hanging to the rug. -->
+    <path d="M48.4 58.5C48.2 64 48.8 70 48.6 76.5" fill="none" stroke="#c0392b" stroke-width=".9"/>
+    <path d="M48.6 76c-1.4.4-1.8 2.6-1.3 4.2h2.6c.5-1.6.1-3.8-1.3-4.2Z" fill="#d8452f"/>
+    <circle cx="55" cy="80.4" r="1.1" fill="#d8452f" opacity=".9"/>
+
+    <!-- The Rub el Hizb: the light the beam comes from. -->
+    <g filter="url(#metal)">
+      <path d="M48.00 3.80L50.11 5.91L53.09 5.91L53.09 8.89L55.20 11.00L53.09 13.11L53.09 16.09L50.11 16.09L48.00 18.20L45.89 16.09L42.91 16.09L42.91 13.11L40.80 11.00L42.91 8.89L42.91 5.91L45.89 5.91Z" fill="url(#gold)" stroke="#8a5312" stroke-width=".6" stroke-linejoin="round"/>
+      <path d="M48.00 5.40L49.64 7.04L51.96 7.04L51.96 9.36L53.60 11.00L51.96 12.64L51.96 14.96L49.64 14.96L48.00 16.60L46.36 14.96L44.04 14.96L44.04 12.64L42.40 11.00L44.04 9.36L44.04 7.04L46.36 7.04Z" fill="none" stroke="#8a5312" stroke-width=".45" stroke-linejoin="round"/>
+      <circle cx="48" cy="11" r="2.3" fill="url(#gold)" stroke="#8a5312" stroke-width=".45"/>
+      <ellipse cx="46.7" cy="8.6" rx="2.2" ry=".9" fill="#fff" opacity=".6"/>
+    </g>
+    <rect width="96" height="70" fill="url(#beamLight)"/>
+    <rect width="96" height="96" fill="url(#vignette)"/>
   </g>
-  <!-- The rehal: two boards crossed. -->
-  <path d="M22 80l26-22 26 22" fill="none" stroke="#a8723f" stroke-width="5" stroke-linecap="round"/>
-  <path d="M30 82l18-16 18 16" fill="none" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/>
-  <!-- The open Mushaf on it. -->
-  <path d="M48 44c-8-5-17-6-26-4v24c9-2 18-1 26 4Z" fill="#fbf6e8"/>
-  <path d="M48 44c8-5 17-6 26-4v24c-9-2-18-1-26 4Z" fill="#f1e6c8"/>
-  <path d="M48 44v24" stroke="#c9a24a" stroke-width="2"/>
-  <g stroke="#c9a24a" stroke-width="1.6" stroke-linecap="round" opacity=".9">
-    <path d="M27 48c5-1 10-1 16 1M27 53c5-1 10-1 16 1M27 58c5-1 10-1 16 1"/>
-    <path d="M53 49c6-2 11-2 16-1M53 54c6-2 11-2 16-1M53 59c6-2 11-2 16-1"/>
-  </g>
-  <path d="M22 40v24c9-2 18-1 26 4 8-5 17-6 26-4V40" fill="none" stroke="#2e6b4f" stroke-width="2.4" stroke-linejoin="round"/>
 </svg>
