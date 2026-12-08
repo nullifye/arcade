@@ -39,3 +39,20 @@ export async function fetchSummary(playerId, fetchImpl = globalThis.fetch) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return summarise(await res.json());
 }
+
+/** How many of the most played games the hub marks, and over how many days. */
+export const POPULAR = { days: 30, limit: 8 };
+
+/** The most played games (arked_popular: how many players, the last days), as ids, most first. */
+export async function fetchPopular(fetchImpl = globalThis.fetch) {
+  const url = `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/arked_popular`;
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ p_days: POPULAR.days, p_limit: POPULAR.limit }),
+    signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const rows = await res.json();
+  return (Array.isArray(rows) ? rows : []).map((r) => r.game).filter((id) => typeof id === 'string');
+}

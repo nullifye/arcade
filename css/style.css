@@ -1539,6 +1539,45 @@ html.appswarga-fullscreen.aw-close-visible .hub-top {
   text-overflow: ellipsis;
 }
 
+/* One of the most played games: the name, then its badge (#1–#3 or Popular); the name is cut first. */
+.game-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.game-title h3 {
+  min-width: 0;
+}
+
+.game-title .tag {
+  flex: none;
+  font-size: 0.6rem;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+}
+
+.tag-rank.rank-1 {
+  background: color-mix(in srgb, var(--gold) 30%, transparent);
+  color: color-mix(in srgb, var(--gold) 40%, var(--ink));
+}
+
+.tag-rank.rank-2 {
+  background: color-mix(in srgb, #9aa4b2 30%, transparent);
+  color: color-mix(in srgb, #9aa4b2 35%, var(--ink));
+}
+
+.tag-rank.rank-3 {
+  background: color-mix(in srgb, #c8783c 28%, transparent);
+  color: color-mix(in srgb, #c8783c 50%, var(--ink));
+}
+
+.tag-popular {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
 .game-desc {
   margin: 2px 0 0;
   font-size: 0.8rem;

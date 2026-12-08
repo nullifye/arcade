@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchSummary, summarise, pointsConfigured } from '../js/points.js';
+import { fetchSummary, fetchPopular, summarise, pointsConfigured } from '../js/points.js';
 import { SUPABASE_URL } from '../js/config.js';
 
 test('summarise totals the per-game rows (bigints arrive as strings or numbers)', () => {
@@ -31,4 +31,17 @@ test('fetchSummary calls arked_player_summary with the player id', async () => {
 
 test('fetchSummary throws on a server error', async () => {
   await assert.rejects(fetchSummary('x', async () => ({ ok: false, status: 404, json: async () => ({}) })));
+});
+
+test('fetchPopular calls arked_popular for the last 30 days, top 8, and gives the ids in order', async () => {
+  let seen;
+  const fake = async (url, init) => {
+    seen = { url, init };
+    return { ok: true, json: async () => [{ game: 'ular', players: '120', plays: 300 }, { game: 'teka-kata', players: 80, plays: 900 }, { players: 3 }] };
+  };
+  assert.deepEqual(await fetchPopular(fake), ['ular', 'teka-kata']);
+  assert.equal(seen.url, `${SUPABASE_URL}/rest/v1/rpc/arked_popular`);
+  assert.equal(seen.init.method, 'POST');
+  assert.deepEqual(JSON.parse(seen.init.body), { p_days: 30, p_limit: 8 });
+  await assert.rejects(fetchPopular(async () => ({ ok: false, status: 404, json: async () => ({}) })));
 });

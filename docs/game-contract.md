@@ -148,6 +148,7 @@ already recorded (`23505`) counts as sent. Only rounds that score (e.g. against 
 | `arked_top(p_game, p_player_id, p_play_date, p_limit)` | players by total points for one game (`p_game`, or null for all), one day (`p_play_date`) or all time (null); top `p_limit` (1–100) plus the caller's own row (`is_me`). Rows: `rank, nickname, user_type, campus, total_points, total_seconds, plays, is_me` |
 | `arked_campus_rank(p_game, p_limit)` | campuses by total points. Rows: `rank, campus, players, total_points, total_seconds, plays` |
 | `arked_player_summary(p_player_id)` | one player's totals per game (the hub's Jumlah markah card) |
+| `arked_popular(p_days, p_limit)` | the most played games: how many players played each in the last `p_days` days (1–365, default 30; each player once, ties to more rounds), top `p_limit` (1–20, default 8). Rows: `game, players, plays`. The hub's #1–#3 and Popular badges |
 | `arked_status(p_player_id)` | `{ banned }`: whether the player may play |
 
 The kit: `leaderboard.js` (with `config.js` holding the Supabase address and key).

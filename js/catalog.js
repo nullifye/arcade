@@ -66,3 +66,16 @@ export function chips(games, categories) {
     ...categories.map((c) => ({ id: c.id, name: c.name, count: live.filter((g) => g.category === c.id).length })),
   ].filter((c) => c.id === 'semua' || c.count > 0);
 }
+
+/** The labels of the most played games' badges: a rank for the top three, then Popular. */
+export const POPULAR_LABELS = ['#1', '#2', '#3', ...Array(5).fill('Popular')];
+
+/**
+ * The badges for the most played games (`ids`, most first, from arked_popular): a Map of game id
+ * to { rank, label }. Only playable games in `games`, each once, at most POPULAR_LABELS.length.
+ */
+export function popularBadges(ids, games) {
+  const live = new Set(games.filter((g) => g.status === 'live').map((g) => g.id));
+  const top = [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => live.has(id)).slice(0, POPULAR_LABELS.length);
+  return new Map(top.map((id, i) => [id, { rank: i + 1, label: POPULAR_LABELS[i] }]));
+}

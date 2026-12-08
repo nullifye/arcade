@@ -110,6 +110,12 @@ nickname, category and campus), so every game gets the same Hari Ini / Keseluruh
 boards from `arked_top(p_game, …)` and `arked_campus_rank(p_game, …)`. `p_game` null covers
 all games.
 
+The hub marks the most played games on their rows: `arked_popular()` counts how many players
+played each game in the last 30 days (each player once, however many rounds; banned players left
+out; ties to more rounds), and the top eight get **#1**, **#2**,
+**#3**, then **Popular** for the other five (`popularBadges` in `js/catalog.js`). The last list is kept on the phone
+(`arked.popular`), so the badges show at once and stay offline.
+
 - `arked_record(…, p_daily, p_play_date)`: a game's one-try Cabaran Harian (Teka Kata, Duga Kata,
   Congak Matematik, Letup-Letup, Lif Fakulti, Jalan Pulang, Uji Minda, Raja Ping Pong, Bina Kata, Sudoku, Teka Negara, Gerai Siswa) sends
   `p_daily = true` with the challenge's day; the database allows one per player, game and day.

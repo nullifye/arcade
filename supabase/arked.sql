@@ -13,6 +13,7 @@
 --       arked_player_summary  one player's points, play time and rounds, per game (the hub)
 --       arked_top             players by points: one game or all, one day or all time
 --       arked_campus_rank     campuses by points: one game or all
+--       arked_popular         the most played games: how many players, the last days (the hub)
 --       arked_link            inside AppsWarga: binds the signed-in email to a player id and
 --                             profile, or gives a reinstalled phone its old ones back
 --       arked_save_profile    inside AppsWarga: keeps the account's profile up to date
@@ -315,6 +316,7 @@ drop function if exists public.arked_record(uuid, text, int, int, text, text, te
 drop function if exists public.arked_player_summary(uuid);
 drop function if exists public.arked_top(text, uuid, date, int);
 drop function if exists public.arked_campus_rank(text, int);
+drop function if exists public.arked_popular(int, int);
 drop function if exists public.arked_player_totals(text, date);
 -- Teka Kata's old cg_scores table is retired; this copied its rounds in.
 drop function if exists public.arked_copy_cg_score();
@@ -565,6 +567,28 @@ as $$
   limit least(greatest(coalesce(p_limit, 50), 1), 100);
 $$;
 
+-- The most played games: how many players played each in the last p_days days (today included,
+-- Malaysia time), most first; each player counts once however many rounds they played, so a few
+-- heavy players can't push a game up. Ties go to the game with more rounds. Banned players don't
+-- count. Only game ids and counts: nothing about any player. The hub marks the top ones (#1, #2,
+-- #3, then Popular).
+create function public.arked_popular(p_days int default 30, p_limit int default 8)
+returns table (game text, players bigint, plays bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.game, count(distinct p.player_id), count(*)
+  from public.arked_plays p
+  join public.arked_games g on g.id = p.game
+  where p.play_date > (now() at time zone 'Asia/Kuala_Lumpur')::date - least(greatest(coalesce(p_days, 30), 1), 365)
+    and not exists (select 1 from public.arked_banned_ids b where b.player_id = p.player_id)
+  group by p.game
+  order by 2 desc, 3 desc, 1
+  limit least(greatest(coalesce(p_limit, 8), 1), 20);
+$$;
+
 -- ---------------------------------------------------------------- AppsWarga accounts
 
 -- base64url (a JWT's parts, no padding) to bytes.
@@ -770,12 +794,14 @@ revoke all on function public.arked_record(uuid, text, int, int, text, text, tex
 revoke all on function public.arked_player_summary(uuid) from public;
 revoke all on function public.arked_top(text, uuid, date, int) from public;
 revoke all on function public.arked_campus_rank(text, int) from public;
+revoke all on function public.arked_popular(int, int) from public;
 revoke all on function public.arked_status(uuid) from public;
 revoke all on function public.arked_mask(text) from public, anon, authenticated;
 grant execute on function public.arked_record(uuid, text, int, int, text, text, text, boolean, date, uuid, uuid) to anon, authenticated;
 grant execute on function public.arked_player_summary(uuid) to anon, authenticated;
 grant execute on function public.arked_top(text, uuid, date, int) to anon, authenticated;
 grant execute on function public.arked_campus_rank(text, int) to anon, authenticated;
+grant execute on function public.arked_popular(int, int) to anon, authenticated;
 grant execute on function public.arked_status(uuid) to anon, authenticated;
 -- Supabase grants new functions to anon by default, so the private ones are revoked by name.
 revoke all on function public.arked_b64url(text) from public, anon, authenticated;

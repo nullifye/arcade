@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalise, matches, inFilter, listView, chips } from '../js/catalog.js';
+import { normalise, matches, inFilter, listView, chips, popularBadges } from '../js/catalog.js';
 import { GAMES, CATEGORIES } from '../js/games.js';
 
 const names = (games) => games.map((g) => g.name);
@@ -70,4 +70,16 @@ test('chips: Semua, then the categories with playable games (and how many); no C
 
 test('every game has a known category', () => {
   for (const g of GAMES) assert.ok(CATEGORIES.some((c) => c.id === g.category), g.id);
+});
+
+test('popularBadges: #1, #2, #3, then Popular five times; only playable games, each once, eight at most', () => {
+  const live = GAMES.filter((g) => g.status === 'live').map((g) => g.id);
+  const soon = GAMES.find((g) => g.status !== 'live')?.id ?? 'tiada';
+  const ids = [live[0], 'bukan-permainan', soon, live[1], live[0], ...live.slice(2, 10)];
+  const badges = popularBadges(ids, GAMES);
+  assert.deepEqual([...badges.keys()], live.slice(0, 8));
+  assert.deepEqual([...badges.values()].map((b) => b.label), ['#1', '#2', '#3', 'Popular', 'Popular', 'Popular', 'Popular', 'Popular']);
+  assert.deepEqual([...badges.values()].map((b) => b.rank), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(popularBadges(null, GAMES).size, 0);
+  assert.equal(popularBadges([live[1]], GAMES).get(live[1]).label, '#1');
 });

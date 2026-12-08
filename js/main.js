@@ -1,8 +1,8 @@
 // Arked Warga: the game list (by category, with search and filter chips), the shared profile, the
 // last game played and combined points.
 import { GAMES, CATEGORIES, launchUrl } from './games.js';
-import { listView, chips as filterChips, DAILY_TAG } from './catalog.js';
-import { fetchSummary, pointsConfigured } from './points.js';
+import { listView, chips as filterChips, popularBadges, DAILY_TAG } from './catalog.js';
+import { fetchSummary, fetchPopular, pointsConfigured } from './points.js';
 import { PROFILE_KEY, gameKey, migrateLocal, readShared, syncShared, writeShared } from './shared-store.js';
 import { formatPlayTime, formatPoints, timeAgo } from './format.js';
 import { initInstall } from './install.js';
@@ -27,6 +27,7 @@ let appAllowedTypes = null; // user types the AppsWarga account may use (null = 
 let afterProfile = null;
 let toastTimer = 0;
 let pointsFor = null; // player id the points card shows
+let popular = new Map(); // the most played games' badges (loadPopular): id → { rank, label }
 /** The list's search and filter chip; the chip is kept for this visit (back from a game). */
 const FILTER_KEY = 'arked.filter';
 const view = { query: '', filter: 'semua' };
@@ -356,7 +357,18 @@ function gameRow(g) {
   icon.height = 48;
   icon.loading = 'lazy';
   const body = h('div', 'game-body');
-  body.append(h('h3', null, g.name), h('p', 'game-desc', g.desc));
+  const badge = popular.get(g.id);
+  if (badge) {
+    // One of the most played games: its rank (#1–#3) or Popular, beside the name.
+    const title = h('div', 'game-title');
+    const tag = h('span', `tag ${badge.rank <= 3 ? `tag-rank rank-${badge.rank}` : 'tag-popular'}`, badge.label);
+    tag.title = badge.rank <= 3 ? `Kedudukan ${badge.rank} paling ramai pemain (30 hari)` : 'Antara paling ramai pemain (30 hari)';
+    tag.setAttribute('aria-label', tag.title);
+    title.append(h('h3', null, g.name), tag);
+    body.append(title, h('p', 'game-desc', g.desc));
+  } else {
+    body.append(h('h3', null, g.name), h('p', 'game-desc', g.desc));
+  }
   const tags = h('div', 'game-tags');
   // Nearly every game has a Cabaran Harian, so its label isn't shown (it still finds them in a search).
   for (const t of g.tags.filter((t) => t !== DAILY_TAG)) tags.append(h('span', 'tag', t));
@@ -575,6 +587,41 @@ async function loadPoints() {
   }
 }
 
+// ---------- the most played games ----------
+
+/** The last list loaded, kept on this phone, so the badges show at once. */
+const POPULAR_CACHE = 'arked.popular';
+let popularAsked = 0; // when the server was last asked: at most once a minute
+
+function setPopular(ids) {
+  const next = popularBadges(ids, GAMES);
+  const same = next.size === popular.size && [...next].every(([id, b]) => popular.get(id)?.rank === b.rank);
+  popular = next;
+  return !same;
+}
+
+/**
+ * The badges on the most played games (arked_popular: how many players, the last 30 days): from
+ * the last list kept on this phone at once, then from the server, redrawing the list only when
+ * they changed. Offline or not set up, the kept list (or none) stays.
+ */
+async function loadPopular() {
+  if (!pointsConfigured()) return;
+  if (!popular.size) {
+    try {
+      const kept = JSON.parse(localStorage.getItem(POPULAR_CACHE));
+      if (setPopular(kept?.ids)) renderList();
+    } catch { /* unavailable */ }
+  }
+  if (Date.now() - popularAsked < 60000) return;
+  popularAsked = Date.now();
+  try {
+    const ids = await fetchPopular();
+    try { localStorage.setItem(POPULAR_CACHE, JSON.stringify({ ids, at: Date.now() })); } catch { /* unavailable */ }
+    if (setPopular(ids)) renderList();
+  } catch { /* offline, or arked_popular isn't set up yet */ }
+}
+
 /** Butiran: every game played, highest first, with its rounds, play time and a bar against the top. */
 function openPointsDetail() {
   const sum = pointsSummary;
@@ -609,6 +656,7 @@ function render() {
   renderChips();
   renderList();
   loadPoints();
+  loadPopular();
 }
 
 /** Re-reads everything, e.g. back from a game (which may have changed the shared values). */
