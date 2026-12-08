@@ -178,11 +178,12 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- life is recorded once however often it is sent.
   ('simulasi-hidup', 'Hikayat Warga', 30000, 1000),
   -- Huffaz Cilik: one round per written test of 10 questions (the oral test is not on the
-  -- board). 10 a question × the level (Mahir 3) × up to 1.3 for time left × up to 2 for a
-  -- streak: 78 a question, 780 a round: 800. The game holds no answer back; a person needs at
-  -- least 1 s a question (read, tap, Seterusnya), so 78 in 1 s is 78 a second: 80 (rules.js
+  -- board). 20 a question × the level (Mahir 3) × up to 1.3 for time left × up to 2 for a
+  -- streak × 1.25 for a whole-Juz or Ulang Kaji round: 195 a question; the streak builds from
+  -- the first answer, so 1,609 a round: 1,650. The game holds no answer back; a person needs at
+  -- least 1 s a question (read, tap, Seterusnya), so 195 in 1 s is 195 a second: 200 (rules.js
   -- MAX_POINTS, MAX_PER_SEC, FASTEST_S, BOARD_LIMITS).
-  ('huffaz-cilik', 'Huffaz Cilik', 800, 80)
+  ('huffaz-cilik', 'Huffaz Cilik', 1650, 200)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
