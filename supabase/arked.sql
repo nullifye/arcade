@@ -176,7 +176,13 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- Each life is sent with its family as p_chain_id, so an heir who dies at the first tap is
   -- checked against the family's play time, not that one second; and with p_round_id, so a
   -- life is recorded once however often it is sent.
-  ('simulasi-hidup', 'Hikayat Warga', 30000, 1000)
+  ('simulasi-hidup', 'Hikayat Warga', 30000, 1000),
+  -- Huffaz Cilik: one round per written test of 10 questions (the oral test is not on the
+  -- board). 10 a question × the level (Mahir 3) × up to 1.3 for time left × up to 2 for a
+  -- streak: 78 a question, 780 a round: 800. The game holds no answer back; a person needs at
+  -- least 1 s a question (read, tap, Seterusnya), so 78 in 1 s is 78 a second: 80 (rules.js
+  -- MAX_POINTS, MAX_PER_SEC, FASTEST_S, BOARD_LIMITS).
+  ('huffaz-cilik', 'Huffaz Cilik', 800, 80)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
