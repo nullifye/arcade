@@ -47,7 +47,7 @@ test('all games, no search: a section per category in order, then Akan Datang', 
 
 test('a filter or a search: one list, playable games first; nothing found is empty', () => {
   const puzzles = listView(GAMES, CATEGORIES, { filter: 'teka-teki' });
-  assert.deepEqual(names(puzzles.sections[0].games), ['2048', 'Susun Blok', 'Letup-Letup', 'Sudoku']);
+  assert.deepEqual(names(puzzles.sections[0].games), ['2048', 'Susun Blok', 'Letup-Letup', 'Sudoku', 'Cantum']);
   const relaxed = listView(GAMES, CATEGORIES, { query: 'santai' });
   assert.deepEqual(names(relaxed.sections[0].games), ['2048', 'Susun Blok', 'Hikayat Warga']);
   const kata = listView(GAMES, CATEGORIES, { filter: 'kata' });
