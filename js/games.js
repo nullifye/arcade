@@ -233,6 +233,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'cantum',
+    name: 'Cantum',
+    desc: 'Peta kampus terkoyak jadi kepingan! Seret dan cantumkan supaya pelajar sampai ke Dewan Kuliah.',
+    url: 'https://nullifye.github.io/warga-games/cantum/',
+    icon: 'icons/cantum.svg',
+    category: 'teka-teki',
+    tags: ['Platform', 'Logik', 'Kampus'],
+    status: 'live',
+  },
+  {
     id: 'lif',
     name: 'Lif Fakulti',
     desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',

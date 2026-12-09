@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <rect width="96" height="96" rx="22" fill="#2f7a5f"/>
+  <path d="M0 24h96M0 48h96M0 72h96M24 0v96M48 0v96M72 0v96" stroke="#fff" stroke-opacity=".08" stroke-width="1.5"/>
+  <!-- Two jigsaw pieces of campus map, joined by a tab. -->
+  <g stroke="#3c2d14" stroke-opacity=".45" stroke-width="2">
+    <path d="M12 26h30v12a7 7 0 1 1 0 14v18H12z" fill="#fbf5e6"/>
+    <path d="M44 26h40v44H44V52a7 7 0 1 0 0-14z" fill="#fbf5e6"/>
+  </g>
+  <!-- Ground with grass. -->
+  <rect x="13" y="60" width="70" height="9" fill="#6b7a99"/>
+  <rect x="13" y="60" width="70" height="3" fill="#5dbb63"/>
+  <!-- The lecture-hall door, DK. -->
+  <rect x="62" y="40" width="13" height="20" rx="2" fill="#7a4a26"/>
+  <rect x="64" y="42" width="4.2" height="18" fill="#b8743c"/>
+  <rect x="69" y="42" width="4.2" height="18" fill="#b8743c"/>
+  <rect x="60" y="32" width="17" height="7" rx="2" fill="#1f7a4d"/>
+  <text x="68.5" y="37.6" font-family="Lexend, system-ui, sans-serif" font-size="6" font-weight="800" fill="#fff" text-anchor="middle">DK</text>
+  <!-- The student, backpack on. -->
+  <rect x="20" y="47" width="5" height="7" rx="2" fill="#f08a24"/>
+  <rect x="23" y="47" width="8" height="8" rx="3" fill="#2a59c9"/>
+  <path d="M25 55v5M29 55v5" stroke="#2b2f3a" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="27" cy="43" r="4.2" fill="#f2c194"/>
+  <path d="M22.6 42.5a4.5 4.5 0 0 1 8.8 0z" fill="#2b2118"/>
+</svg>

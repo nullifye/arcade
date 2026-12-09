@@ -190,7 +190,14 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- later gates pay nothing): at most 1,524 (level 15): 1,600. The course moves at its own pace,
   -- so points can't come faster than it allows: at most about 27 a second at any moment
   -- (rules.js MAX_POINTS, tested): 30.
-  ('guru-vokal', 'Guru Vokal', 1600, 30)
+  ('guru-vokal', 'Guru Vokal', 1600, 30),
+  -- Cantum: one round per run of 9 levels, sent when it ends or is left with points. A level is
+  -- 400 for reaching the door, up to 300 for speed and 300 for few moves, x the level's worth
+  -- (x1 at level 1 up to x3 at level 9), x 0.85 for each hint; a level done by Tunjuk jalan is
+  -- 0: at most 18,000 a run: 20,000. The fastest each level can be walked (a search over the
+  -- real physics) keeps a run under about 440 a second, its time rounded up (puzzle.js
+  -- BOARD_LIMITS, tested): 500.
+  ('cantum', 'Cantum', 20000, 500)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
