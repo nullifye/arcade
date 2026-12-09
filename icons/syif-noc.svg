@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06180d"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <!-- A NOC console in the game's terminal look (green on black): three switches in a rack, their
+       port lights (one red, one amber), and a link up to the core. -->
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="url(#bg)" stroke="#145a2d" stroke-width="1.5"/>
+  <circle cx="32" cy="15" r="6.8" fill="#2bff6b" opacity="0.18"/>
+  <circle cx="32" cy="15" r="6" fill="#2bff6b"/>
+  <circle cx="32" cy="15" r="2.4" fill="#000000"/>
+  <path d="M32 21v6M16 27h32M16 27v4M48 27v4M32 27v4" fill="none" stroke="#2bff6b" stroke-width="2.4" stroke-linecap="round"/>
+  <g fill="#04170b" stroke="#1f8a45" stroke-width="1">
+    <rect x="9" y="33" width="46" height="7" rx="2"/>
+    <rect x="9" y="42" width="46" height="7" rx="2"/>
+    <rect x="9" y="51" width="46" height="7" rx="2"/>
+  </g>
+  <g fill="#5cff8f">
+    <circle cx="15" cy="36.5" r="1.6"/><circle cx="20" cy="36.5" r="1.6"/><circle cx="25" cy="36.5" r="1.6"/>
+    <circle cx="15" cy="45.5" r="1.6"/><circle cx="25" cy="45.5" r="1.6"/><circle cx="30" cy="45.5" r="1.6"/>
+    <circle cx="15" cy="54.5" r="1.6"/><circle cx="20" cy="54.5" r="1.6"/>
+  </g>
+  <circle cx="20" cy="45.5" r="1.6" fill="#ff5c6c"/>
+  <circle cx="30" cy="36.5" r="1.6" fill="#ffc93c"/>
+  <g fill="#2bff6b" opacity="0.55"><rect x="38" y="35" width="13" height="3" rx="1"/><rect x="38" y="44" width="13" height="3" rx="1"/><rect x="38" y="53" width="13" height="3" rx="1"/></g>
+</svg>

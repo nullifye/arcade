@@ -243,6 +243,16 @@ export const GAMES = [
     status: 'live',
   },
   {
+    id: 'syif-noc',
+    name: 'Syif NOC',
+    desc: 'Jurutera rangkaian bertugas! Selesaikan tiket subnet, firewall, konfigurasi, kabel dan aduan pengguna.',
+    url: 'https://nullifye.github.io/warga-games/syif-noc/',
+    icon: 'icons/syif-noc.svg',
+    category: 'minda',
+    tags: ['Harian', 'Rangkaian', 'IT', 'Bermasa'],
+    status: 'live',
+  },
+  {
     id: 'lif',
     name: 'Lif Fakulti',
     desc: 'Pagi yang sibuk! Hantar semua orang ke tingkat mereka sebelum hilang sabar.',
