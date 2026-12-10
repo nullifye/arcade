@@ -775,16 +775,15 @@ html.appswarga-fullscreen.aw-close-visible .hub-top {
   color: var(--primary);
 }
 
-/* The profile, as one line under the title: name, then category and campus. Tap to change. */
+/* The profile, as one line under the title: name, then category and campus. Only shown: the
+   avatar's menu changes it. */
 .appbar-profile {
   display: flex;
   align-items: baseline;
   gap: 6px;
   max-width: 100%;
-  margin-top: 1px;
+  margin: 1px 0 0;
   padding: 2px 0;
-  border: 0;
-  background: none;
   text-align: left;
   font-size: 0.82rem;
   color: var(--ink-2);

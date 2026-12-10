@@ -676,10 +676,6 @@ function init() {
     refreshSelect($('#pf-campus'));
   });
 
-  $('#profile-chip').addEventListener('click', () => {
-    afterProfile = null;
-    openProfile();
-  });
   initProfileMenu();
   initBack();
   initSearch();
