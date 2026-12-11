@@ -9,6 +9,8 @@
 //   tags    2–3 short labels shown on its row, all matched by the search; plus 'Harian' first when
 //           it has a Cabaran Harian (not shown, as nearly every game has one; found by a search)
 //   status  'live' (playable) or 'soon' (listed under Akan Datang, not playable)
+//   added   the date it joined the hub (YYYY-MM-DD): the newest NEW_COUNT live games are tagged
+//           Baharu (catalog.js newGames), on a tie the one further down this list first
 
 /** The sections of the list, in order, and the filter chips. */
 export const CATEGORIES = [
@@ -31,6 +33,7 @@ export const GAMES = [
     category: 'kata',
     tags: ['Harian', 'Kriptogram', 'Frasa', 'Logik'],
     status: 'live',
+    added: '2026-11-17',
   },
   {
     id: 'ular',
@@ -41,6 +44,7 @@ export const GAMES = [
     category: 'arked',
     tags: ['Klasik', 'Refleks', 'Tanpa Henti'],
     status: 'live',
+    added: '2026-11-17',
   },
   {
     id: 'duga-kata',
@@ -51,6 +55,7 @@ export const GAMES = [
     category: 'kata',
     tags: ['Harian', 'Perkataan', '5 Huruf', 'Logik'],
     status: 'live',
+    added: '2026-11-17',
   },
   {
     id: 'bina-kata',
@@ -61,6 +66,7 @@ export const GAMES = [
     category: 'kata',
     tags: ['Harian', 'Perkataan', 'Leret', 'Bermasa'],
     status: 'live',
+    added: '2026-12-01',
   },
   {
     id: 'kejar-lapan',
@@ -71,6 +77,7 @@ export const GAMES = [
     category: 'arked',
     tags: ['Harian', 'Refleks', 'Kampus', '3D'],
     status: 'live',
+    added: '2026-11-18',
   },
   {
     id: '2048',
@@ -81,6 +88,7 @@ export const GAMES = [
     category: 'teka-teki',
     tags: ['Nombor', 'Klasik', 'Santai'],
     status: 'live',
+    added: '2026-11-21',
   },
   {
     id: 'blok',
@@ -91,6 +99,7 @@ export const GAMES = [
     category: 'teka-teki',
     tags: ['Susun', 'Strategi', 'Santai'],
     status: 'live',
+    added: '2026-11-21',
   },
   {
     id: 'memori',
@@ -101,6 +110,7 @@ export const GAMES = [
     category: 'minda',
     tags: ['Ingatan', 'Kad', 'Bermasa'],
     status: 'live',
+    added: '2026-11-21',
   },
   {
     id: 'congkak',
@@ -111,6 +121,7 @@ export const GAMES = [
     category: 'tradisional',
     tags: ['Lawan AI', 'Strategi', '3D'],
     status: 'live',
+    added: '2026-11-24',
   },
   {
     id: '9balls',
@@ -121,6 +132,7 @@ export const GAMES = [
     category: 'sukan',
     tags: ['Lawan AI', '2 Pemain', 'Fizik'],
     status: 'live',
+    added: '2026-11-25',
   },
   {
     id: 'raja-ping-pong',
@@ -131,6 +143,7 @@ export const GAMES = [
     category: 'sukan',
     tags: ['Harian', 'Lawan AI', 'Refleks', '3D'],
     status: 'live',
+    added: '2026-11-30',
   },
   {
     id: 'pemadam',
@@ -141,6 +154,7 @@ export const GAMES = [
     category: 'tradisional',
     tags: ['Lawan AI', 'Fizik', '3D'],
     status: 'live',
+    added: '2026-11-25',
   },
   {
     id: 'karom',
@@ -151,6 +165,7 @@ export const GAMES = [
     category: 'tradisional',
     tags: ['Lawan AI', '2 Pemain', 'Fizik'],
     status: 'live',
+    added: '2026-12-03',
   },
   {
     id: 'congak',
@@ -161,6 +176,7 @@ export const GAMES = [
     category: 'minda',
     tags: ['Harian', 'Matematik', 'Kira Pantas', 'Bermasa'],
     status: 'live',
+    added: '2026-11-26',
   },
   {
     id: 'letup-letup',
@@ -171,6 +187,7 @@ export const GAMES = [
     category: 'teka-teki',
     tags: ['Harian', 'Padan 3', 'Refleks', 'Warna'],
     status: 'live',
+    added: '2026-11-26',
   },
   {
     id: 'sudoku',
@@ -181,6 +198,7 @@ export const GAMES = [
     category: 'teka-teki',
     tags: ['Harian', 'Nombor', 'Logik', 'Empat Tahap'],
     status: 'live',
+    added: '2026-12-02',
   },
   {
     id: 'jalan',
@@ -191,6 +209,7 @@ export const GAMES = [
     category: 'arked',
     tags: ['Harian', 'Platform', 'Helah', 'Mencabar'],
     status: 'live',
+    added: '2026-11-29',
   },
   {
     id: 'uji-minda',
@@ -201,6 +220,7 @@ export const GAMES = [
     category: 'minda',
     tags: ['Harian', 'IQ', 'Logik', 'Bermasa'],
     status: 'live',
+    added: '2026-11-30',
   },
   {
     id: 'teka-negara',
@@ -211,6 +231,7 @@ export const GAMES = [
     category: 'minda',
     tags: ['Harian', 'Geografi', 'Glob 3D', 'Bermasa'],
     status: 'live',
+    added: '2026-12-04',
   },
   {
     id: 'huffaz-cilik',
@@ -221,6 +242,7 @@ export const GAMES = [
     category: 'minda',
     tags: ['Harian', 'Al-Quran', 'Hafazan', 'Juz Amma'],
     status: 'live',
+    added: '2026-12-07',
   },
   {
     id: 'guru-vokal',
@@ -231,6 +253,7 @@ export const GAMES = [
     category: 'arked',
     tags: ['Harian', 'Suara', 'Muzik', 'Mikrofon'],
     status: 'live',
+    added: '2026-12-08',
   },
   {
     id: 'cantum',
@@ -241,6 +264,7 @@ export const GAMES = [
     category: 'teka-teki',
     tags: ['Platform', 'Logik', 'Kampus'],
     status: 'live',
+    added: '2026-12-09',
   },
   {
     id: 'syif-noc',
@@ -251,6 +275,7 @@ export const GAMES = [
     category: 'minda',
     tags: ['Harian', 'Rangkaian', 'IT', 'Bermasa'],
     status: 'live',
+    added: '2026-12-09',
   },
   {
     id: 'lif',
@@ -261,6 +286,7 @@ export const GAMES = [
     category: 'arked',
     tags: ['Harian', 'Strategi', 'Kampus', 'Simulasi'],
     status: 'live',
+    added: '2026-11-30',
   },
   {
     id: 'gerai',
@@ -271,6 +297,7 @@ export const GAMES = [
     category: 'arked',
     tags: ['Harian', 'Bermasa', 'Kampus', 'Makanan'],
     status: 'live',
+    added: '2026-12-05',
   },
   {
     id: 'simulasi-hidup',
@@ -281,6 +308,7 @@ export const GAMES = [
     category: 'simulasi',
     tags: ['Santai', 'Kehidupan', 'Pilihan'],
     status: 'live',
+    added: '2026-12-06',
   },
   {
     id: 'silang-kata',
@@ -291,6 +319,7 @@ export const GAMES = [
     category: 'kata',
     tags: ['Perkataan', 'Budaya'],
     status: 'soon',
+    added: '2026-11-17',
   },
 ];
 
@@ -305,6 +334,7 @@ export function gameProblems(g) {
   if (!g.name?.trim()) out.push('name is required');
   if (!g.desc?.trim()) out.push('desc is required');
   if (!['live', 'soon'].includes(g.status)) out.push("status must be 'live' or 'soon'");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(g.added ?? '') || Number.isNaN(Date.parse(g.added))) out.push('added must be a date, YYYY-MM-DD');
   if (!g.icon?.startsWith('icons/')) out.push('icon must be in icons/');
   if (!CATEGORIES.some((c) => c.id === g.category)) out.push(`category must be one of ${CATEGORIES.map((c) => c.id).join(', ')}`);
   if (!Array.isArray(g.tags) || g.tags.filter((t) => t !== 'Harian').length > 3) out.push('tags: up to 3 shown (besides Harian)');

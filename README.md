@@ -116,6 +116,10 @@ out; ties to more rounds), and the top eight get **#1**, **#2**,
 **#3**, then **Popular** for the other five (`popularBadges` in `js/catalog.js`). The last list is kept on the phone
 (`arked.popular`), so the badges show at once and stay offline.
 
+The two newest playable games are tagged **Baharu**, by the date each joined the hub (`added` in
+`js/games.js`; on a tie, the one further down the list first: `newGames` and `NEW_COUNT` in
+`js/catalog.js`). A new game takes the tag over by itself.
+
 - `arked_record(…, p_daily, p_play_date)`: a game's one-try Cabaran Harian (Teka Kata, Duga Kata,
   Congak Matematik, Letup-Letup, Lif Fakulti, Jalan Pulang, Uji Minda, Raja Ping Pong, Bina Kata, Sudoku, Teka Negara, Gerai Siswa) sends
   `p_daily = true` with the challenge's day; the database allows one per player, game and day.
@@ -170,7 +174,8 @@ implements the contract; a game on another host (e.g. Vercel) copies that folder
 
 1. Add an entry to `js/games.js` (`id`, `name`, `desc`, `url`, `icon`, a `category` from
    `CATEGORIES`, 2–3 shown `tags`, plus `Harian` first if it has a Cabaran Harian (not shown),
-   `status: 'soon'` for an Akan Datang card) and its icon to `icons/<id>.svg`. Icons are 64×64
+   `status: 'soon'` for an Akan Datang card, `added`: today, YYYY-MM-DD, which tags it Baharu
+   once it is live) and its icon to `icons/<id>.svg`. Icons are 64×64
    SVGs on the purple `#4a2380` rounded square (`rx="14"`); use a copy of the game's own
    `icon.svg`. `npm test` checks the entry.
 2. In Supabase: add the game to `arked_games` in `supabase/arked.sql`, with its point bounds and

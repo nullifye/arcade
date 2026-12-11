@@ -19,8 +19,10 @@ test('at least one game is live', () => {
 });
 
 test('gameProblems catches bad entries', () => {
-  const ok = { id: 'x', name: 'X', desc: 'd', icon: 'icons/x.svg', category: 'arked', tags: [], status: 'live', url: 'https://a.vercel.app/' };
+  const ok = { id: 'x', name: 'X', desc: 'd', icon: 'icons/x.svg', category: 'arked', tags: [], status: 'live', added: '2026-12-09', url: 'https://a.vercel.app/' };
   assert.deepEqual(gameProblems(ok), []);
+  assert.ok(gameProblems({ ...ok, added: undefined }).length);
+  assert.ok(gameProblems({ ...ok, added: '9/12/2026' }).length);
   assert.ok(gameProblems({ ...ok, id: 'Bad Id' }).length);
   assert.ok(gameProblems({ ...ok, url: 'http://a.vercel.app/' }).length);
   assert.ok(gameProblems({ ...ok, url: null }).length);

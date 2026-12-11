@@ -1,7 +1,7 @@
 // Arked Warga: the game list (by category, with search and filter chips), the shared profile, the
 // last game played and combined points.
 import { GAMES, CATEGORIES, launchUrl } from './games.js';
-import { listView, chips as filterChips, popularBadges, DAILY_TAG } from './catalog.js';
+import { listView, chips as filterChips, popularBadges, newGames, DAILY_TAG } from './catalog.js';
 import { fetchSummary, fetchPopular, pointsConfigured } from './points.js';
 import { PROFILE_KEY, gameKey, migrateLocal, readShared, syncShared, writeShared } from './shared-store.js';
 import { formatPlayTime, formatPoints, timeAgo } from './format.js';
@@ -21,6 +21,7 @@ import {
 
 const $ = (sel) => document.querySelector(sel);
 const LIVE = GAMES.filter((g) => g.status === 'live');
+const NEWEST = newGames(GAMES); // the latest games, tagged Baharu
 const SHARED_KEYS = [PROFILE_KEY, ACCOUNT_KEY, ...LIVE.map((g) => gameKey(g.id))];
 
 let appAllowedTypes = null; // user types the AppsWarga account may use (null = any)
@@ -365,6 +366,11 @@ function gameRow(g) {
     const tag = h('span', `tag ${badge.rank <= 3 ? `tag-rank rank-${badge.rank}` : 'tag-popular'}`, badge.label);
     tag.title = badge.rank <= 3 ? `Kedudukan ${badge.rank} paling ramai pemain (30 hari)` : 'Antara paling ramai pemain (30 hari)';
     tag.setAttribute('aria-label', tag.title);
+    tags.append(tag);
+  }
+  if (NEWEST.has(g.id)) {
+    const tag = h('span', 'tag tag-new', 'Baharu');
+    tag.title = 'Permainan terbaharu di Arked Warga';
     tags.append(tag);
   }
   // Nearly every game has a Cabaran Harian, so its label isn't shown (it still finds them in a search).

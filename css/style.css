@@ -1555,6 +1555,12 @@ html.appswarga-fullscreen.aw-close-visible .hub-top {
   color: color-mix(in srgb, #c8783c 50%, var(--ink));
 }
 
+/* One of the newest games (catalog.js newGames). */
+.game-tags .tag.tag-new {
+  background: color-mix(in srgb, #1f9d55 18%, transparent);
+  color: color-mix(in srgb, #1f9d55 70%, var(--ink));
+}
+
 .game-tags .tag.tag-popular {
   background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);

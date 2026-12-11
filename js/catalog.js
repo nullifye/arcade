@@ -79,3 +79,16 @@ export function popularBadges(ids, games) {
   const top = [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => live.has(id)).slice(0, POPULAR_LABELS.length);
   return new Map(top.map((id, i) => [id, { rank: i + 1, label: POPULAR_LABELS[i] }]));
 }
+
+/** How many of the newest games are tagged Baharu. */
+export const NEW_COUNT = 2;
+
+/**
+ * The newest playable games (by `added`; on a tie, the one further down the catalogue first): a
+ * Set of `count` ids, tagged Baharu on their rows.
+ */
+export function newGames(games, count = NEW_COUNT) {
+  const live = games.map((g, i) => ({ g, i })).filter(({ g }) => g.status === 'live' && g.added);
+  live.sort((a, b) => b.g.added.localeCompare(a.g.added) || b.i - a.i);
+  return new Set(live.slice(0, count).map(({ g }) => g.id));
+}

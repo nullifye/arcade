@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalise, matches, inFilter, listView, chips, popularBadges } from '../js/catalog.js';
+import { normalise, matches, inFilter, listView, chips, popularBadges, newGames, NEW_COUNT } from '../js/catalog.js';
 import { GAMES, CATEGORIES } from '../js/games.js';
 
 const names = (games) => games.map((g) => g.name);
@@ -82,4 +82,18 @@ test('popularBadges: #1, #2, #3, then Popular five times; only playable games, e
   assert.deepEqual([...badges.values()].map((b) => b.rank), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.equal(popularBadges(null, GAMES).size, 0);
   assert.equal(popularBadges([live[1]], GAMES).get(live[1]).label, '#1');
+});
+
+test('newGames: the newest playable games by the date they joined; a tie goes to the later entry', () => {
+  const g = (id, added, status = 'live') => ({ id, added, status });
+  const list = [g('a', '2026-11-01'), g('b', '2026-12-09'), g('c', '2026-12-09'), g('d', '2026-12-20', 'soon'), g('e', '2026-12-08')];
+  assert.deepEqual([...newGames(list)], ['c', 'b']);
+  assert.deepEqual([...newGames(list, 3)], ['c', 'b', 'e']);
+  assert.equal(newGames([]).size, 0);
+  // The catalogue: every game has its date, and NEW_COUNT of them are new.
+  const newest = newGames(GAMES);
+  assert.equal(newest.size, NEW_COUNT);
+  const live = GAMES.filter((x) => x.status === 'live');
+  const cut = Math.min(...[...newest].map((id) => Date.parse(GAMES.find((x) => x.id === id).added)));
+  for (const x of live) if (!newest.has(x.id)) assert.ok(Date.parse(x.added) <= cut, x.id);
 });
