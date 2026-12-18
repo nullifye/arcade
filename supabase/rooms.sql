@@ -11,11 +11,20 @@
 -- hint (anyone with the key can broadcast on a public topic): clients then ask arked_room_state.
 -- Realtime's "Allow public access to channels" must stay on (the default).
 --
+-- Who moves first is the game's choice, in options.start (create and quick):
+--   seat0 (or none)  seat 0                       random  a seat at random, when the game begins
+--   osom             each seat picks batu, gunting or kain, hidden until both have; a tie: again
+--   coin             seat 1 calls kepala or bunga; the server tosses; a right call starts
+-- Until it is decided (start.done) no one moves and no clock runs; a seat that hasn't picked by
+-- the time a move would have (per_s, else 30 s) is given a pick at random, so it always ends.
+--
 -- Clocks run on the server's time. A timer is null (none), { kind: 'clock', base_s, inc_s } (each
 -- seat has base_s seconds in all, inc_s more after each of its moves), or { kind: 'move', per_s }
 -- (per_s seconds for each move). Running out loses: a move sent after the time ran out (with
 -- GRACE_MS for the trip to the server) is refused and the room finishes; any read of the room
--- after the time ran out finishes it too, so no one has to be there to claim it.
+-- after the time ran out finishes it too, so no one has to be there to claim it. A move may give
+-- the next turn a grace (p_grace_ms, up to 60 s) before its time starts: the time the move takes
+-- to play out on screen (Congkak's sowing).
 --
 -- Error codes (the message is in Malay, for the player):
 --   22023  bad input, profile or timer      42501  banned player
@@ -61,6 +70,9 @@ create table if not exists public.arked_room_seats (
   unique (code, player_id)
 );
 
+alter table public.arked_rooms add column if not exists start jsonb;
+alter table public.arked_room_seats add column if not exists pick text;
+
 create index if not exists arked_rooms_quick on public.arked_rooms (game, quick_key, updated_at) where quick and status = 'waiting';
 create index if not exists arked_rooms_by_creator on public.arked_rooms (created_by, created_at);
 create index if not exists arked_rooms_updated on public.arked_rooms (updated_at);
@@ -77,9 +89,11 @@ revoke all on table public.arked_room_seats from anon, authenticated;
 drop function if exists public.arked_room_create(text, uuid, text, text, text, jsonb, jsonb, int, int);
 drop function if exists public.arked_room_join(text, uuid, text, text, text);
 drop function if exists public.arked_room_quick(text, jsonb, uuid, text, text, text);
+drop function if exists public.arked_room_quick(text, jsonb, uuid, text, text, text, jsonb);
 drop function if exists public.arked_room_leave(text, uuid);
 drop function if exists public.arked_room_state(text, uuid);
 drop function if exists public.arked_room_move(text, uuid, int, text, text, int, jsonb);
+drop function if exists public.arked_room_move(text, uuid, int, text, text, int, jsonb, int);
 drop function if exists public.arked_room_act(text, uuid, text);
 drop function if exists public.arked_room_stats(text, uuid);
 drop function if exists public.arked_room_json(text, uuid);
@@ -92,6 +106,10 @@ drop function if exists public.arked_room_timeout(text);
 drop function if exists public.arked_room_finish(text, int, text);
 drop function if exists public.arked_room_seat_player(text, uuid, text, text, text);
 drop function if exists public.arked_room_start(text);
+drop function if exists public.arked_room_start(text, uuid, text);
+drop function if exists public.arked_room_begin(text);
+drop function if exists public.arked_room_decide(text);
+drop function if exists public.arked_room_start_kind(jsonb);
 drop function if exists public.arked_room_open(text, uuid, text, text, text, jsonb, jsonb, int, int, boolean);
 
 -- The player may play: an id, not banned, a valid profile (as arked_record checks it).
@@ -138,6 +156,18 @@ exception when invalid_text_representation or numeric_value_out_of_range then
   raise exception 'Had masa tidak sah' using errcode = '22023';
 end $$;
 
+-- How a room decides who moves first (options.start), checked: seat0 when none is given.
+create function public.arked_room_start_kind(p_options jsonb)
+returns text language plpgsql immutable security definer set search_path = '' as $$
+declare
+  v_kind text := coalesce(p_options->>'start', 'seat0');
+begin
+  if v_kind not in ('seat0', 'random', 'osom', 'coin') then
+    raise exception 'Cara memilih giliran pertama tidak dikenali' using errcode = '22023';
+  end if;
+  return v_kind;
+end $$;
+
 -- A new room code: six letters and digits that can't be mistaken (no 0, O, 1, I).
 create function public.arked_room_new_code()
 returns text language plpgsql volatile security definer set search_path = '' as $$
@@ -177,8 +207,10 @@ declare
   v_used int := 0;
 begin
   if r.timer is null then return null; end if;
-  if r.status = 'playing' and r.turn = p_seat and r.turn_started_at is not null then
-    v_used := least(2000000000, floor(extract(epoch from (now() - r.turn_started_at)) * 1000))::int;
+  if r.status = 'playing' and r.turn = p_seat and r.turn_started_at is not null
+     and coalesce((r.start->>'done')::boolean, true) then
+    -- A turn given a grace starts in the future: no time used until then.
+    v_used := least(2000000000, greatest(0, floor(extract(epoch from (now() - r.turn_started_at)) * 1000)))::int;
   end if;
   if r.timer->>'kind' = 'move' then
     return (r.timer->>'per_s')::int * 1000 - v_used;
@@ -203,6 +235,48 @@ begin
   where code = p_code;
 end $$;
 
+-- Decides who moves first once every pick it needs is in; an osom tie clears the picks for
+-- another round. The pick deadline (turn_started_at) starts again after a tie.
+create function public.arked_room_decide(p_code text)
+returns void language plpgsql volatile security definer set search_path = '' as $$
+declare
+  r public.arked_rooms;
+  v_p0 text; v_p1 text;
+  v_toss text;
+  v_win int;
+  v_result jsonb;
+begin
+  select * into r from public.arked_rooms where code = p_code;
+  if r.start is null or (r.start->>'done')::boolean then return; end if;
+  select max(s.pick) filter (where s.seat = 0), max(s.pick) filter (where s.seat = 1) into v_p0, v_p1
+  from public.arked_room_seats s where s.code = p_code;
+  if r.start->>'kind' = 'osom' then
+    if v_p0 is null or v_p1 is null then return; end if;
+    if v_p0 = v_p1 then
+      update public.arked_room_seats set pick = null where code = p_code;
+      update public.arked_rooms
+      set start = jsonb_set(start, '{rounds}', coalesce(start->'rounds', '[]'::jsonb) || jsonb_build_array(jsonb_build_array(v_p0, v_p1))),
+          turn_started_at = now(), updated_at = now()
+      where code = p_code;
+      return;
+    end if;
+    v_win := case when (v_p0, v_p1) in (('batu', 'gunting'), ('gunting', 'kain'), ('kain', 'batu')) then 0 else 1 end;
+    v_result := jsonb_build_object('picks', jsonb_build_array(v_p0, v_p1), 'seat', v_win);
+  elsif r.start->>'kind' = 'coin' then
+    if v_p1 is null then return; end if;
+    v_toss := case when random() < 0.5 then 'kepala' else 'bunga' end;
+    v_win := case when v_p1 = v_toss then 1 else 0 end;
+    v_result := jsonb_build_object('call', v_p1, 'toss', v_toss, 'seat', v_win);
+  else
+    return;
+  end if;
+  update public.arked_room_seats set pick = null where code = p_code;
+  update public.arked_rooms
+  set start = start || jsonb_build_object('done', true, 'result', v_result),
+      turn = v_win, turn_started_at = now(), updated_at = now()
+  where code = p_code;
+end $$;
+
 -- 1.5 s for the move's trip to the server: a move made in the last moment still counts.
 -- If the seat to move has run out of time, the room finishes (a loss for that seat; with more
 -- than two seats, no winner). True when it did.
@@ -213,7 +287,21 @@ declare
   v_grace constant int := 1500;
 begin
   select * into r from public.arked_rooms where code = p_code;
-  if r.status <> 'playing' or r.timer is null then return false; end if;
+  if r.status <> 'playing' then return false; end if;
+  -- Who starts is still open: a seat that hasn't picked in time is given a pick at random.
+  if r.start is not null and not (r.start->>'done')::boolean then
+    if now() - r.turn_started_at > make_interval(secs => coalesce((r.timer->>'per_s')::int, 30) + v_grace / 1000.0) then
+      update public.arked_room_seats s
+      set pick = case when r.start->>'kind' = 'osom' then (array['batu', 'gunting', 'kain'])[1 + floor(random() * 3)::int]
+                      else (array['kepala', 'bunga'])[1 + floor(random() * 2)::int] end
+      where s.code = p_code and s.pick is null and (r.start->>'kind' = 'osom' or s.seat = 1);
+      perform public.arked_room_decide(p_code);
+      -- An osom that ties again waits for new picks; the next read gives them if they don't come.
+      perform public.arked_room_nudge(p_code);
+    end if;
+    return false;
+  end if;
+  if r.timer is null then return false; end if;
   if public.arked_room_left_ms(r, r.turn) + v_grace >= 0 then return false; end if;
   perform public.arked_room_finish(p_code, case when r.seats = 2 then 1 - r.turn end, 'masa');
   return true;
@@ -239,26 +327,44 @@ begin
   into v_players
   from public.arked_room_seats s where s.code = p_code;
   select s.seat into v_me from public.arked_room_seats s where s.code = p_code and s.player_id = p_player_id;
+  -- Who starts: the picks themselves stay hidden until it is decided, only who has picked shows.
+  if r.start is not null then
+    r.start := r.start || jsonb_build_object('picked', (
+      select coalesce(jsonb_agg(s.pick is not null order by s.seat), '[]'::jsonb)
+      from public.arked_room_seats s where s.code = p_code));
+  end if;
   return jsonb_build_object(
     'code', r.code, 'game', r.game, 'status', r.status, 'seats', r.seats, 'turn', r.turn, 'ply', r.ply,
     'state', r.state, 'moves', r.moves, 'options', r.options, 'timer', r.timer, 'quick', r.quick,
     'offer', r.offer, 'result', r.result, 'next_code', r.next_code, 'players', v_players, 'me', v_me,
+    'start', r.start,
     'server_now', floor(extract(epoch from now()) * 1000)::bigint,
     'turn_started_at', case when r.turn_started_at is null then null else floor(extract(epoch from r.turn_started_at) * 1000)::bigint end);
 end $$;
 
--- Every seat taken: the game starts, seat 0 to move, each clock full.
-create function public.arked_room_start(p_code text)
+-- Every seat taken: the game starts, each clock full. Who moves first: seat 0, a seat at
+-- random, or (osom, coin) open until the players pick (turn_started_at is then the pick's start).
+create function public.arked_room_begin(p_code text)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare
   r public.arked_rooms;
+  v_kind text;
+  v_turn int := 0;
+  v_start jsonb;
 begin
   select * into r from public.arked_rooms where code = p_code;
+  v_kind := public.arked_room_start_kind(r.options);
+  if v_kind = 'random' then
+    v_turn := floor(random() * r.seats)::int;
+    v_start := jsonb_build_object('kind', 'random', 'done', true, 'result', jsonb_build_object('seat', v_turn));
+  elsif v_kind in ('osom', 'coin') then
+    v_start := jsonb_build_object('kind', v_kind, 'done', false, 'rounds', '[]'::jsonb, 'result', null);
+  end if;
   update public.arked_room_seats s
-  set clock_ms = case when r.timer->>'kind' = 'clock' then (r.timer->>'base_s')::int * 1000 end
+  set clock_ms = case when r.timer->>'kind' = 'clock' then (r.timer->>'base_s')::int * 1000 end, pick = null
   where s.code = p_code;
   update public.arked_rooms
-  set status = 'playing', turn = 0, turn_started_at = now(), updated_at = now()
+  set status = 'playing', turn = v_turn, start = v_start, turn_started_at = now(), updated_at = now()
   where code = p_code;
 end $$;
 
@@ -278,7 +384,7 @@ begin
   insert into public.arked_room_seats (code, seat, player_id, nickname, user_type, campus)
   values (p_code, v_seat, p_player_id, btrim(p_nickname), p_user_type, btrim(p_campus));
   if (select count(*) from public.arked_room_seats s where s.code = p_code) = r.seats then
-    perform public.arked_room_start(p_code);
+    perform public.arked_room_begin(p_code);
   else
     update public.arked_rooms set updated_at = now() where code = p_code;
   end if;
@@ -303,6 +409,10 @@ begin
   end if;
   if v_seats not between 2 and 8 or (v_seat is not null and v_seat not between 0 and v_seats - 1)
      or (p_options is not null and (jsonb_typeof(p_options) <> 'object' or char_length(p_options::text) > 1000)) then
+    raise exception 'Data permainan tidak sah' using errcode = '22023';
+  end if;
+  perform public.arked_room_start_kind(p_options);
+  if public.arked_room_start_kind(p_options) = 'coin' and v_seats <> 2 then
     raise exception 'Data permainan tidak sah' using errcode = '22023';
   end if;
   if (select count(*) from public.arked_rooms r where r.created_by = p_player_id and r.created_at > now() - interval '1 hour') >= 30 then
@@ -372,7 +482,10 @@ end $$;
 -- Only a room older than one's own is joined, and one's own room is locked first: so of two
 -- players waiting, only the newer one moves, each lock waits only on an older room (no
 -- deadlock), and no one ends up in two games.
-create function public.arked_room_quick(p_game text, p_timer jsonb, p_player_id uuid, p_nickname text, p_user_type text, p_campus text)
+create function public.arked_room_quick(
+  p_game text, p_timer jsonb, p_player_id uuid, p_nickname text, p_user_type text, p_campus text,
+  p_options jsonb default '{}'::jsonb
+)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
   v_key text := p_game || ':' || coalesce(public.arked_room_timer(p_timer)::text, 'none');
@@ -416,7 +529,10 @@ begin
   end if;
   update public.arked_rooms r set status = 'cancelled', updated_at = now()
   where r.quick and r.status = 'waiting' and r.created_by = p_player_id; -- one for another timer
-  v_code := public.arked_room_open(p_game, p_player_id, p_nickname, p_user_type, p_campus, '{}'::jsonb, p_timer, null, 2, true);
+  -- Only the start is taken from p_options: a quick room has no other settings.
+  v_code := public.arked_room_open(p_game, p_player_id, p_nickname, p_user_type, p_campus,
+    case when p_options ? 'start' then jsonb_build_object('start', p_options->'start') else '{}'::jsonb end,
+    p_timer, null, 2, true);
   return public.arked_room_json(v_code, p_player_id);
 end $$;
 
@@ -448,7 +564,8 @@ end $$;
 create function public.arked_room_state(p_code text, p_player_id uuid)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 begin
-  if exists (select 1 from public.arked_rooms r where r.code = p_code and r.status = 'playing' and r.timer is not null) then
+  if exists (select 1 from public.arked_rooms r where r.code = p_code and r.status = 'playing'
+             and (r.timer is not null or (r.start is not null and not (r.start->>'done')::boolean))) then
     perform 1 from public.arked_rooms where code = p_code for update;
     if public.arked_room_timeout(p_code) then
       perform public.arked_room_nudge(p_code);
@@ -461,9 +578,11 @@ end $$;
 -- p_move and p_state are the game's own (Catur: UCI and FEN). p_next_turn: the seat to move
 -- next. p_result: { winner: seat | null, reason } when the move ends the game (the game decides,
 -- e.g. a mate). A move after the time ran out is refused: the room is returned finished, with
--- "refused": "masa".
+-- "refused": "masa". p_grace_ms (0–60000): the next turn's time starts that much later, while
+-- the move plays out on screen. Until who starts is decided (options.start), no one moves.
 create function public.arked_room_move(
-  p_code text, p_player_id uuid, p_ply int, p_move text, p_state text, p_next_turn int, p_result jsonb default null
+  p_code text, p_player_id uuid, p_ply int, p_move text, p_state text, p_next_turn int, p_result jsonb default null,
+  p_grace_ms int default 0
 )
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -487,6 +606,9 @@ begin
   if r.status <> 'playing' then
     raise exception 'Permainan tidak berjalan' using errcode = '55000';
   end if;
+  if r.start is not null and not (r.start->>'done')::boolean then
+    raise exception 'Siapa mula belum ditentukan' using errcode = '55000';
+  end if;
   if r.turn <> v_seat then
     raise exception 'Bukan giliran anda' using errcode = '55000';
   end if;
@@ -506,7 +628,8 @@ begin
   end if;
   update public.arked_rooms
   set moves = moves || to_jsonb(p_move), state = coalesce(p_state, ''), ply = p_ply, turn = p_next_turn,
-      turn_started_at = now(), updated_at = now(),
+      turn_started_at = now() + make_interval(secs => least(60000, greatest(0, coalesce(p_grace_ms, 0))) / 1000.0),
+      updated_at = now(),
       offer = case when offer is not null and (offer->>'by')::int = v_seat then offer end -- a move turns down a draw offered by the other side
   where code = p_code;
   if p_result is not null then
@@ -516,6 +639,47 @@ begin
     end if;
     perform public.arked_room_finish(p_code, v_winner, p_result->>'reason');
   end if;
+  perform public.arked_room_nudge(p_code);
+  return public.arked_room_json(p_code, p_player_id);
+end $$;
+
+-- A seat's pick for who moves first: osom batu, gunting or kain (each seat); coin kepala or
+-- bunga (seat 1 only). A pick can't be changed. Decides once every pick it needs is in.
+create function public.arked_room_start(p_code text, p_player_id uuid, p_pick text)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  r public.arked_rooms;
+  v_seat int;
+  v_had text;
+begin
+  select * into r from public.arked_rooms where code = p_code for update;
+  if not found then
+    raise exception 'Bilik tidak dijumpai' using errcode = 'P0002';
+  end if;
+  select s.seat, s.pick into v_seat, v_had from public.arked_room_seats s where s.code = p_code and s.player_id = p_player_id;
+  if v_seat is null then
+    raise exception 'Anda bukan pemain dalam bilik ini' using errcode = '55000';
+  end if;
+  perform public.arked_room_timeout(p_code); -- a pick that came too late was given already
+  select * into r from public.arked_rooms where code = p_code;
+  if r.status <> 'playing' or r.start is null or (r.start->>'done')::boolean then
+    return public.arked_room_json(p_code, p_player_id); -- decided already (or nothing to decide)
+  end if;
+  select s.pick into v_had from public.arked_room_seats s where s.code = p_code and s.seat = v_seat;
+  if r.start->>'kind' = 'osom' and p_pick not in ('batu', 'gunting', 'kain')
+     or r.start->>'kind' = 'coin' and p_pick not in ('kepala', 'bunga') or p_pick is null then
+    raise exception 'Pilihan tidak sah' using errcode = '22023';
+  end if;
+  if r.start->>'kind' = 'coin' and v_seat <> 1 then
+    raise exception 'Lawan anda yang memilih' using errcode = '55000';
+  end if;
+  if v_had is not null then
+    if v_had = p_pick then return public.arked_room_json(p_code, p_player_id); end if;
+    raise exception 'Anda sudah memilih' using errcode = '55000';
+  end if;
+  update public.arked_room_seats set pick = p_pick where code = p_code and seat = v_seat;
+  update public.arked_rooms set updated_at = now() where code = p_code;
+  perform public.arked_room_decide(p_code);
   perform public.arked_room_nudge(p_code);
   return public.arked_room_json(p_code, p_player_id);
 end $$;
@@ -576,7 +740,7 @@ begin
       insert into public.arked_room_seats (code, seat, player_id, nickname, user_type, campus)
       select v_new, (s.seat + 1) % r.seats, s.player_id, s.nickname, s.user_type, s.campus
       from public.arked_room_seats s where s.code = p_code;
-      perform public.arked_room_start(v_new);
+      perform public.arked_room_begin(v_new);
       update public.arked_rooms set next_code = v_new where code = p_code;
     end if;
   else
@@ -611,23 +775,27 @@ $$;
 
 revoke all on function public.arked_room_timeout(text) from public, anon, authenticated;
 revoke all on function public.arked_room_json(text, uuid) from public, anon, authenticated;
-revoke all on function public.arked_room_start(text) from public, anon, authenticated;
+revoke all on function public.arked_room_begin(text) from public, anon, authenticated;
+revoke all on function public.arked_room_decide(text) from public, anon, authenticated;
+revoke all on function public.arked_room_start_kind(jsonb) from public, anon, authenticated;
 revoke all on function public.arked_room_seat_player(text, uuid, text, text, text) from public, anon, authenticated;
 revoke all on function public.arked_room_open(text, uuid, text, text, text, jsonb, jsonb, int, int, boolean) from public, anon, authenticated;
 
 revoke all on function public.arked_room_create(text, uuid, text, text, text, jsonb, jsonb, int, int) from public;
 revoke all on function public.arked_room_join(text, uuid, text, text, text) from public;
-revoke all on function public.arked_room_quick(text, jsonb, uuid, text, text, text) from public;
+revoke all on function public.arked_room_quick(text, jsonb, uuid, text, text, text, jsonb) from public;
 revoke all on function public.arked_room_leave(text, uuid) from public;
 revoke all on function public.arked_room_state(text, uuid) from public;
-revoke all on function public.arked_room_move(text, uuid, int, text, text, int, jsonb) from public;
+revoke all on function public.arked_room_move(text, uuid, int, text, text, int, jsonb, int) from public;
 revoke all on function public.arked_room_act(text, uuid, text) from public;
 grant execute on function public.arked_room_create(text, uuid, text, text, text, jsonb, jsonb, int, int) to anon, authenticated;
 grant execute on function public.arked_room_join(text, uuid, text, text, text) to anon, authenticated;
-grant execute on function public.arked_room_quick(text, jsonb, uuid, text, text, text) to anon, authenticated;
+grant execute on function public.arked_room_quick(text, jsonb, uuid, text, text, text, jsonb) to anon, authenticated;
 grant execute on function public.arked_room_leave(text, uuid) to anon, authenticated;
 grant execute on function public.arked_room_state(text, uuid) to anon, authenticated;
-grant execute on function public.arked_room_move(text, uuid, int, text, text, int, jsonb) to anon, authenticated;
+grant execute on function public.arked_room_move(text, uuid, int, text, text, int, jsonb, int) to anon, authenticated;
 grant execute on function public.arked_room_act(text, uuid, text) to anon, authenticated;
+revoke all on function public.arked_room_start(text, uuid, text) from public;
+grant execute on function public.arked_room_start(text, uuid, text) to anon, authenticated;
 revoke all on function public.arked_room_stats(text, uuid) from public;
 grant execute on function public.arked_room_stats(text, uuid) to anon, authenticated;

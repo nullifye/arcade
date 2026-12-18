@@ -188,9 +188,10 @@ game's state after it (Catur: FEN); clients check what they receive against thei
 |---|---|
 | `arked_room_create(p_game, p_player_id, p_nickname, p_user_type, p_campus, p_options, p_timer, p_seat, p_seats)` | a room with a 6-character code (`A–Z`, `2–9`, no `0 O 1 I`); `p_seat` the maker's seat, null for random. 30 rooms an hour per player |
 | `arked_room_join(p_code, …profile)` | a free seat (the game starts when all are taken), or a spectator's view when full |
-| `arked_room_quick(p_game, p_timer, …profile)` | quick match: pairs with the oldest open room of another player with the same timer, else opens one; called again every few seconds as a heartbeat (rooms not refreshed for 30 s are skipped) |
-| `arked_room_state(p_code, p_player_id)` | the room as the caller may see it: status, seats (no player ids), `turn`, `ply`, `moves`, `state`, `offer`, `result`, `next_code`, each seat's `left_ms`, the caller's seat `me`, `server_now` |
-| `arked_room_move(p_code, p_player_id, p_ply, p_move, p_state, p_next_turn, p_result)` | the move for ply `p_ply` (the room's ply + 1). `p_result` `{ winner: seat\|null, reason }` when the move ends the game |
+| `arked_room_quick(p_game, p_timer, …profile, p_options)` | quick match: pairs with the oldest open room of another player with the same timer, else opens one; called again every few seconds as a heartbeat (rooms not refreshed for 30 s are skipped) |
+| `arked_room_state(p_code, p_player_id)` | the room as the caller may see it: status, seats (no player ids), `turn`, `ply`, `moves`, `state`, `offer`, `result`, `next_code`, each seat's `left_ms`, the caller's seat `me`, `server_now`, `turn_started_at`, and `start` (below) |
+| `arked_room_move(p_code, p_player_id, p_ply, p_move, p_state, p_next_turn, p_result, p_grace_ms)` | the move for ply `p_ply` (the room's ply + 1). `p_next_turn` may be the mover's own seat (an extra turn). `p_result` `{ winner: seat\|null, reason }` when the move ends the game. `p_grace_ms` (0–60000): the next turn's time starts that much later, while the move plays out on screen |
+| `arked_room_start(p_code, p_player_id, p_pick)` | a seat's pick for who moves first (below); decides once every pick it needs is in |
 | `arked_room_stats(p_game, p_player_id)` | `{ playing, searching }` for the lobby: players in games that moved in the last 15 minutes, and quick-match searchers seen in the last 30 s other than the caller. Counts only, no names |
 | `arked_room_act(p_code, p_player_id, p_action)` | `resign`, `offer_draw`, `accept`, `decline`, `claim_timeout`, `rematch` (all seats ask: a new room, seats rotated, its code in the old room's `next_code`) |
 | `arked_room_leave(p_code, p_player_id)` | a waiting room is cancelled; a game in play is resigned |
@@ -198,6 +199,21 @@ game's state after it (Catur: FEN); clients check what they receive against thei
 Timers (`p_timer`): `{ kind: 'clock', base_s, inc_s }` (each seat's bank, plus `inc_s` a move),
 `{ kind: 'move', per_s }` (each move), or null. The server keeps time: a move later than the
 mover's time plus 1.5 s is refused and the game ends on time (`reason: 'masa'`).
+
+**Who starts.** The game chooses how, in `p_options.start` (create, and quick, which keeps only
+this option). The server decides, so neither side can fake it:
+
+| `start` | Decided | Picks (`arked_room_start`) |
+|---|---|---|
+| `seat0` (or none; Catur) | seat 0 moves first | none |
+| `random` | a seat at random, as the game begins | none |
+| `osom` (Congkak) | both seats pick; hidden until both have; a tie: pick again | `batu`, `gunting`, `kain` |
+| `coin` | seat 1 calls, the server tosses, a right call starts | `kepala`, `bunga` (seat 1 only) |
+
+The room's `start` is `{ kind, done, picked: [bool…], rounds: [[pick0, pick1]…] (osom ties),
+result: { seat, picks \| call, toss } }` (null for `seat0`). Until `done`, no move is taken and no
+clock runs; a seat that hasn't picked within the per-move time (else 30 s) is given a pick at
+random by the next read, so a start always ends. A rematch decides it again the same way.
 
 Errors: `22023` a bad argument, `42501` banned, `P0002` no such room, `55000` not your turn or
 the room isn't playing, `40001` a stale ply (read the room again), `54000` too many rooms.
