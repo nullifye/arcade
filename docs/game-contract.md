@@ -177,6 +177,39 @@ So every game feels like one app:
   game and in the hub's `icons/`.
 - A version shown on the home screen, raised when the game changes.
 
+## 7. Online play (optional)
+
+A turn-based game **may** let players meet online. Rooms live on the hub's Supabase
+(`supabase/rooms.sql`, run after `arked.sql`); the server knows seats, turns, clocks, offers and
+results, never a game's rules. Each move is the game's own text (Catur: UCI), sent with the
+game's state after it (Catur: FEN); clients check what they receive against their own rules.
+
+| Function | Does |
+|---|---|
+| `arked_room_create(p_game, p_player_id, p_nickname, p_user_type, p_campus, p_options, p_timer, p_seat, p_seats)` | a room with a 6-character code (`A–Z`, `2–9`, no `0 O 1 I`); `p_seat` the maker's seat, null for random. 30 rooms an hour per player |
+| `arked_room_join(p_code, …profile)` | a free seat (the game starts when all are taken), or a spectator's view when full |
+| `arked_room_quick(p_game, p_timer, …profile)` | quick match: pairs with the oldest open room of another player with the same timer, else opens one; called again every few seconds as a heartbeat (rooms not refreshed for 30 s are skipped) |
+| `arked_room_state(p_code, p_player_id)` | the room as the caller may see it: status, seats (no player ids), `turn`, `ply`, `moves`, `state`, `offer`, `result`, `next_code`, each seat's `left_ms`, the caller's seat `me`, `server_now` |
+| `arked_room_move(p_code, p_player_id, p_ply, p_move, p_state, p_next_turn, p_result)` | the move for ply `p_ply` (the room's ply + 1). `p_result` `{ winner: seat\|null, reason }` when the move ends the game |
+| `arked_room_stats(p_game, p_player_id)` | `{ playing, searching }` for the lobby: players in games that moved in the last 15 minutes, and quick-match searchers seen in the last 30 s other than the caller. Counts only, no names |
+| `arked_room_act(p_code, p_player_id, p_action)` | `resign`, `offer_draw`, `accept`, `decline`, `claim_timeout`, `rematch` (all seats ask: a new room, seats rotated, its code in the old room's `next_code`) |
+| `arked_room_leave(p_code, p_player_id)` | a waiting room is cancelled; a game in play is resigned |
+
+Timers (`p_timer`): `{ kind: 'clock', base_s, inc_s }` (each seat's bank, plus `inc_s` a move),
+`{ kind: 'move', per_s }` (each move), or null. The server keeps time: a move later than the
+mover's time plus 1.5 s is refused and the game ends on time (`reason: 'masa'`).
+
+Errors: `22023` a bad argument, `42501` banned, `P0002` no such room, `55000` not your turn or
+the room isn't playing, `40001` a stale ply (read the room again), `54000` too many rooms.
+
+**Changes.** Each change broadcasts `ubah` on the public Realtime channel `room:<code>` (needs
+Realtime's public channels, the default). It is only a nudge: anyone with the key can send one,
+so a client **must** read the room with `arked_room_state` and never trust the payload. Without
+Realtime a client polls. The kit: `room.js` (`createRoomClient`), `room-ui.js` (the lobby).
+
+**Scores.** Online games are not recorded: the server can't judge them, and two accounts could
+trade wins.
+
 ## Changing the contract
 
 Additions that old games can ignore keep the version. Anything an existing game would have to
