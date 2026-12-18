@@ -119,7 +119,7 @@ export const GAMES = [
     url: 'https://nullifye.github.io/warga-games/congkak/',
     icon: 'icons/congkak.svg',
     category: 'tradisional',
-    tags: ['Lawan AI', 'Strategi', '3D'],
+    tags: ['Lawan AI', 'Dalam Talian', '3D'],
     status: 'live',
     added: '2026-11-24',
   },

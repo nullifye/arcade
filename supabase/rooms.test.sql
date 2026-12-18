@@ -1,6 +1,7 @@
 \set ON_ERROR_STOP 1
 -- Scenario tests for rooms.sql: seats, turns, stale moves, draw offers, rematch, both kinds of
--- timer, quick match (only the newer of two waiting players moves), stats, bans and access.
+-- timer, quick match (only the newer of two waiting players moves), who starts (osom, coin,
+-- random), the replay grace, stats, bans and access.
 -- Run against a database that has arked.sql and rooms.sql, e.g. a throwaway local Postgres:
 --   docker run -d --rm --name arked-pg -e POSTGRES_PASSWORD=pg -p 55432:5432 postgres:16-alpine
 --   psql -h localhost -p 55432 -U postgres -c "create role anon; create role authenticated;"
@@ -146,6 +147,78 @@ begin
   perform pg_temp.ok((public.arked_room_stats('catur', c)->>'playing')::int = 2, 'stats: two playing');
   perform pg_temp.ok((public.arked_room_stats('catur', c)->>'searching')::int = 0, 'stats: nobody left searching');
   perform pg_temp.ok((public.arked_room_stats('tiada')->>'playing')::int = 0, 'stats: another game is apart');
+
+  -- Who starts: osom. Hidden until both pick, a tie goes again, the winner moves first.
+  delete from public.arked_room_seats; delete from public.arked_rooms;
+  s := public.arked_room_create('congkak', a, 'Ali', 'pelajar', 'Shah Alam', '{"start":"osom"}', '{"kind":"move","per_s":30}', 0);
+  code := s->>'code';
+  s := public.arked_room_join(code, b, 'Bala', 'staf', 'Arau');
+  perform pg_temp.ok(s->>'status' = 'playing' and s->'start'->>'kind' = 'osom' and not (s->'start'->>'done')::boolean, 'osom: open');
+  perform pg_temp.ok(s->'start'->'picked' = '[false, false]', 'osom: nobody picked');
+  perform pg_temp.expect_error(format('select public.arked_room_move(%L, %L, 1, %L, %L, 1)', code, a, '3', 'x'), '55000');
+  perform pg_temp.expect_error(format('select public.arked_room_start(%L, %L, %L)', code, a, 'kepala'), '22023');
+  perform pg_temp.expect_error(format('select public.arked_room_start(%L, %L, %L)', code, c, 'batu'), '55000');
+  s := public.arked_room_start(code, a, 'batu');
+  perform pg_temp.ok(s->'start'->'picked' = '[true, false]' and not (s::text like '%batu%'), 'osom: a pick stays hidden');
+  perform pg_temp.ok((s->'players'->0->>'left_ms')::int = 30000, 'osom: no clock runs before it is decided');
+  perform pg_temp.expect_error(format('select public.arked_room_start(%L, %L, %L)', code, a, 'kain'), '55000');
+  s := public.arked_room_start(code, b, 'batu');
+  perform pg_temp.ok(s->'start'->'rounds' = '[["batu", "batu"]]' and s->'start'->'picked' = '[false, false]'
+                     and not (s->'start'->>'done')::boolean, 'osom: a tie, pick again');
+  s := public.arked_room_start(code, b, 'kain');
+  s := public.arked_room_start(code, a, 'gunting');
+  perform pg_temp.ok((s->'start'->>'done')::boolean and s->'start'->'result'->'picks' = '["gunting", "kain"]'
+                     and (s->'start'->'result'->>'seat')::int = 0 and (s->>'turn')::int = 0, 'osom: gunting beats kain, seat 0 starts');
+  perform pg_temp.expect_error(format('select public.arked_room_move(%L, %L, 1, %L, %L, 0)', code, b, '9', 'x'), '55000');
+  -- Replay grace: the next turn's time waits, capped at 60 s.
+  s := public.arked_room_move(code, a, 1, '3', 'x', 1, null, 5000);
+  perform pg_temp.ok((s->>'turn_started_at')::bigint - (s->>'server_now')::bigint = 5000, 'grace: the turn starts 5 s later');
+  perform pg_temp.ok((s->'players'->1->>'left_ms')::int = 30000, 'grace: no time used during it');
+  s := public.arked_room_move(code, b, 2, '9', 'x', 1, null, 999999);
+  perform pg_temp.ok((s->>'turn_started_at')::bigint - (s->>'server_now')::bigint = 60000, 'grace: capped at 60 s');
+  s := public.arked_room_move(code, b, 3, '10', 'x', 0); -- an extra turn kept seat 1's turn
+  perform pg_temp.ok((s->>'turn')::int = 0 and (s->>'turn_started_at')::bigint = (s->>'server_now')::bigint, 'no grace: starts now');
+  -- A seat that doesn't pick in time is given one; the room still starts.
+  s := public.arked_room_create('congkak', a, 'Ali', 'pelajar', 'Shah Alam', '{"start":"osom"}', '{"kind":"move","per_s":30}', 0);
+  code2 := s->>'code';
+  s := public.arked_room_join(code2, b, 'Bala', 'staf', 'Arau');
+  s := public.arked_room_start(code2, a, 'kain');
+  update public.arked_rooms set turn_started_at = now() - interval '40 seconds' where arked_rooms.code = code2;
+  update public.arked_room_seats set pick = 'kain' where arked_room_seats.code = code2 and seat = 0; -- keep a's pick (a tie can't be forced either way)
+  s := public.arked_room_state(code2, a);
+  perform pg_temp.ok(jsonb_array_length(s->'start'->'rounds') = 1 or (s->'start'->>'done')::boolean, 'osom: a late seat gets a pick at random');
+  -- Who starts: coin. Only seat 1 calls; the toss decides.
+  s := public.arked_room_create('congkak', a, 'Ali', 'pelajar', 'Shah Alam', '{"start":"coin"}', null, 0);
+  code2 := s->>'code';
+  s := public.arked_room_join(code2, b, 'Bala', 'staf', 'Arau');
+  perform pg_temp.expect_error(format('select public.arked_room_start(%L, %L, %L)', code2, a, 'kepala'), '55000');
+  perform pg_temp.expect_error(format('select public.arked_room_start(%L, %L, %L)', code2, b, 'batu'), '22023');
+  s := public.arked_room_start(code2, b, 'kepala');
+  perform pg_temp.ok((s->'start'->>'done')::boolean and s->'start'->'result'->>'call' = 'kepala'
+                     and (s->>'turn')::int = case when s->'start'->'result'->>'toss' = 'kepala' then 1 else 0 end, 'coin: a right call starts');
+  -- Who starts: random, decided as the game begins; an unknown kind is refused.
+  for i in 1..20 loop
+    s := public.arked_room_create('congkak', c, 'Chong', 'awam', 'Bukan warga UiTM', '{"start":"random"}', null, 0);
+    s := public.arked_room_join(s->>'code', b, 'Bala', 'staf', 'Arau');
+    perform pg_temp.ok((s->'start'->>'done')::boolean and (s->>'turn')::int = (s->'start'->'result'->>'seat')::int, 'random: decided at once');
+  end loop;
+  perform pg_temp.ok((select count(distinct turn) from public.arked_rooms where game = 'congkak' and start->>'kind' = 'random') = 2, 'random: either seat');
+  perform pg_temp.expect_error($q$select public.arked_room_create('congkak', '11111111-1111-1111-1111-111111111111', 'Ali', 'pelajar', 'X', '{"start":"dadu"}')$q$, '22023');
+  -- Quick match carries the start; a rematch decides it again.
+  s := public.arked_room_quick('congkak', '{"kind":"move","per_s":30}', a, 'Ali', 'pelajar', 'Shah Alam', '{"start":"osom","x":1}');
+  perform pg_temp.ok((select options from public.arked_rooms where arked_rooms.code = s->>'code') = '{"start":"osom"}', 'quick: only the start is kept');
+  s := public.arked_room_quick('congkak', '{"kind":"move","per_s":30}', b, 'Bala', 'staf', 'Arau', '{"start":"osom"}');
+  code2 := s->>'code';
+  perform pg_temp.ok(s->>'status' = 'playing' and s->'start'->>'kind' = 'osom', 'quick: osom room');
+  s := public.arked_room_act(code2, a, 'resign');
+  s := public.arked_room_act(code2, a, 'rematch');
+  s := public.arked_room_act(code2, b, 'rematch');
+  s := public.arked_room_state(s->>'next_code', a);
+  perform pg_temp.ok(s->>'status' = 'playing' and not (s->'start'->>'done')::boolean, 'rematch: a new osom');
+  -- Catur's rooms (no start) are as before.
+  s := public.arked_room_create('catur', a, 'Ali', 'pelajar', 'Shah Alam', '{}', null, 0);
+  s := public.arked_room_join(s->>'code', b, 'Bala', 'staf', 'Arau');
+  perform pg_temp.ok(s->'start' = 'null'::jsonb and (s->>'turn')::int = 0, 'seat0: as before');
   raise warning 'ALL ROOM TESTS PASSED';
 end $$;
 
