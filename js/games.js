@@ -168,6 +168,17 @@ export const GAMES = [
     added: '2026-12-03',
   },
   {
+    id: 'catur',
+    name: 'Catur',
+    desc: 'Main catur dalam talian dengan jam, atau lawan AI dalam 3D.',
+    url: 'https://nullifye.github.io/warga-games/catur/',
+    icon: 'icons/catur.svg',
+    category: 'minda',
+    tags: ['Dalam Talian', 'Lawan AI', '3D'],
+    status: 'live',
+    added: '2026-12-18',
+  },
+  {
     id: 'congak',
     name: 'Congak Matematik',
     desc: 'Kira di kepala dan jawab secepat mungkin di papan hitam.',

@@ -194,10 +194,13 @@ dialogs, dropdown) are copies of `warga-games/shared/`. Change them in both repo
 
 1. Run `supabase/arked.sql` in the Supabase SQL Editor (it is safe to run again after changes;
    `arked_games` rows are updated in place).
-2. For player accounts: in AppsWarga admin, reveal Arked Warga's mini-app secret and note its
+2. For online play (Catur, and any game that uses the kit's `room.js`): run `supabase/rooms.sql`
+   after `arked.sql` (safe to run again). Realtime's "Allow public access to channels" must stay on
+   (the default); `supabase/rooms.test.sql` has scenario tests for a throwaway database.
+3. For player accounts: in AppsWarga admin, reveal Arked Warga's mini-app secret and note its
    webapp id, then fill in `arked_config` with the insert at the end of `arked.sql`. Run that
    insert again whenever the secret is rotated in AppsWarga.
-3. In AppsWarga's Mini Apps manager, for the Arked Warga listing:
+4. In AppsWarga's Mini Apps manager, for the Arked Warga listing:
    - start URL `https://nullifye.github.io/arcade/`;
    - allowed hosts: every game host (`nullifye.github.io` for now);
    - icon `icon-512.png`;

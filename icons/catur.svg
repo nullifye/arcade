@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Flat style: a wooden board (frame, tan and caramel squares) with flat Staunton pieces,
+       dark ones outlined light and light ones outlined dark. On a cream tile, like a page behind the board. -->
+  <rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="#f6ead6" stroke="#e2cba6"/>
+  <rect x="6" y="6" width="52" height="52" rx="3" fill="#7a4a2e"/>
+  <g>
+    <rect x="10" y="10" width="44" height="44" fill="#f9d3a4"/>
+    <path fill="#d5875a" d="M21 10h11v11H21zM43 10h11v11H43zM10 21h11v11H10zM32 21h11v11H32zM21 32h11v11H21zM43 32h11v11H43zM10 43h11v11H10zM32 43h11v11H32z"/>
+  </g>
+  <!-- The dark knight. -->
+  <g transform="translate(8 12)" fill="#3a2a24" stroke="#fffaf3" stroke-width="1.5" stroke-linejoin="round">
+    <rect x="5" y="34" width="30" height="4.5" rx="1.2"/>
+    <rect x="8.5" y="30" width="23" height="4" rx="1"/>
+    <path d="M11 30C11 24 15 20.5 19 17.5c1.5-1.2 1.6-2.7.8-3.7-2.2 1.8-5.4 2.8-8.6 2.2-2-.4-2.8-2.2-1.8-4C11.6 8 15 4.8 18.5 3.2l-.3-2.6 3.4 2C29 3.4 33.6 10 33.4 19.5c-.1 4.1-.9 7.5-1.9 10.5z"/>
+    <circle cx="17.4" cy="7.8" r="1.2" fill="#fffaf3" stroke="none"/>
+    <path d="M23 5.6c4.4 1.6 7.2 6.4 7.3 12.6" fill="none" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+  <!-- The light pawn, in front. -->
+  <g transform="translate(37 28.5) scale(.9)" fill="#fffaf3" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M6.8 12.5C6.8 16.5 4.8 19.6 4.2 22h11.6c-.6-2.4-2.6-5.5-2.6-9.5z"/>
+    <rect x="5.6" y="10.2" width="8.8" height="2.6" rx="1"/>
+    <circle cx="10" cy="6.2" r="3.8"/>
+    <rect x="1.8" y="22" width="16.4" height="3.6" rx="1"/>
+  </g>
+</svg>

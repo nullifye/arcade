@@ -203,7 +203,14 @@ insert into public.arked_games (id, name, max_points, max_points_per_sec) values
   -- ticket is the level's base (40 at Susah) plus up to half again for speed, x the streak (x2
   -- from 3 right, x3 from 6): at most 2,280 a shift (rules.js MAX_POINTS, tested): 2,400. A
   -- ticket shows for at least 1.2 s, so at most 180 / 1.2 = 150 a second.
-  ('syif-noc', 'Syif NOC', 2400, 150)
+  ('syif-noc', 'Syif NOC', 2400, 150),
+  -- Catur: only games against the AI score (2 Pemain and online games are not recorded). A win is
+  -- the level's 300 / 600 / 1,000 plus up to 500 for a quick one (by move 20, nothing by move
+  -- 60), a draw a third of the level's, a loss 0: at most 1,500 (rules.js MAX_POINTS, tested).
+  -- The quickest win is a mate on the player's 2nd move (the AI, as White on Mudah, walking into
+  -- the fool's mate): 800 points, with the AI taking at least 0.6 s a move and the player two
+  -- taps a move, about 3 s at the very least: 800 / 3 = 267, so 300 a second.
+  ('catur', 'Catur', 1500, 300)
 on conflict (id) do update
   set name = excluded.name,
       max_points = excluded.max_points,
